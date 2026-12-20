@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Theory: Topological Sorting (DFS) - Monil Parganiha DAA Portfolio</title>
+  <meta name="description" content="DAA Self-Learning Portfolio by Monil Parganiha, Roll No. 547, USN 01FE25BCS365, Semester III, KLE Technological University, Hubballi." />
+  <link rel="stylesheet" href="../assets/styles.css" />
+</head>
+<body>
+  
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="../index.html">
+        Monil Parganiha
+        <span class="brand-sub">Roll No. 547 | KLE Tech &middot; DAA Portfolio</span>
+      </a>
+      <nav class="top-nav" aria-label="Main navigation">
+        <a href="../index.html" class="">Home</a>
+        <a href="../about.html" class="">About Me</a>
+        <a href="../theory.html" class="active">Theory</a>
+        <a href="../lab.html" class="">Lab</a>
+        <a href="../references.html" class="">References</a>
+      </nav>
+      <div class="header-actions">
+        <button class="icon-btn theme-btn" type="button" data-theme-toggle>Dark</button>
+        <button class="icon-btn menu-btn" type="button" data-menu-toggle aria-label="Toggle menu">Menu</button>
+      </div>
+    </div>
+  </header>
+  
+  <div class="doc-layout">
+    <aside class="doc-sidebar" aria-label="Theory navigation">
+      <div class="sidebar-title">On This Page</div>
+      <ul class="toc-list">
+        <li><a href="#intro">1. Introduction</a></li>
+        <li><a href="#desc">2. Concept and Working</a></li>
+        <li><a href="#examples">3. Worked Examples (3)</a></li>
+        <li><a href="#pseudo">4. Algorithm / Pseudocode</a></li>
+        <li><a href="#complexity">5. Time &amp; Space Complexity</a></li>
+        <li><a href="#apps">6. Practical Applications</a></li>
+        <li><a href="#refs">7. References</a></li>
+      </ul>
+      <hr class="sidebar-divider" />
+      <div class="sidebar-title">All Theory Topics</div>
+      <ul class="toc-list">
+        <li><a href="master-theorem.html" class="">1. Master Theorem</a></li>
+          <li><a href="strassen.html" class="">2. Strassen's Matrix</a></li>
+          <li><a href="combinatorial.html" class="">3. Combinatorial Objects</a></li>
+          <li><a href="topological-sort.html" class="active">4. Topological Sort</a></li>
+          <li><a href="skip-lists.html" class="">5. Skip Lists</a></li>
+          <li><a href="boyer-moore.html" class="">6. Boyer-Moore</a></li>
+          <li><a href="tsp.html" class="">7. TSP (Branch & Bound)</a></li>
+      </ul>
+    </aside>
+    <main class="doc-main">
+      <div class="breadcrumb">
+        <a href="../index.html">Home</a> <span>/</span>
+        <a href="../theory.html">Theory</a> <span>/</span>
+        <span>Topological Sort</span>
+      </div>
+      <div class="page-header">
+        <div class="hero-kicker">Theory Topic 4 of 7 &middot; Graph Algorithm</div>
+        <h1>Topological Sorting (DFS)</h1>
+        <p>Ordering tasks so every prerequisite always finishes before the task that needs it.</p>
+        <div class="header-links"><a href="../lab/topological-sort.html">Open corresponding Lab implementation &rarr;</a></div>
+      </div>
+
+      
+      <section class="doc-section" id="intro">
+        <div class="sec-heading">
+          <h2>1. Introduction</h2>
+        </div>
+        
+      <p>Imagine getting dressed or registering for college courses. You must take <em>Basic Programming</em>
+      before <em>Data Structures</em>, and <em>Data Structures</em> before <em>Algorithms</em>.</p>
+      <p><strong>Topological sorting</strong> arranges the nodes of a directed graph in a straight line so that
+      for every arrow <code>u &rarr; v</code>, node <code>u</code> comes <strong>before</strong> node <code>v</code>.</p>
+      </section>
+      
+      <section class="doc-section" id="desc">
+        <div class="sec-heading">
+          <h2>2. Concept and Working</h2>
+        </div>
+        
+      <p>Topological sort only works on a <strong>DAG (Directed Acyclic Graph)</strong> &mdash; a directed graph with <strong>no cycles</strong>.
+      If A depends on B and B depends on A, no valid topological order exists.</p>
+      <p>How does the <strong>DFS method</strong> work?</p>
+      <ul>
+        <li>Give every node 3 possible states: <strong>0 (Unvisited)</strong>, <strong>1 (Visiting / on stack)</strong>, and <strong>2 (Done)</strong>.</li>
+        <li>Run DFS from each unvisited node.</li>
+        <li>If you ever touch a node with state <strong>1</strong>, a cycle is detected. Stop and report it.</li>
+        <li>Once all outgoing neighbors of node <code>u</code> finish, mark <code>u</code> as state <strong>2</strong> and push <code>u</code> onto a stack.</li>
+        <li>At the end, <strong>reverse the stack</strong> (or pop from it) to get the final topological order!</li>
+      </ul>
+      <div class="note-box">
+        <strong>Why reversing the stack works:</strong> A node is only pushed AFTER everything depending on it is already finished and pushed below it. Reversing puts prerequisites first!
+      </div>
+      </section>
+      
+      <section class="doc-section" id="examples">
+        <div class="sec-heading">
+          <h2>3. Solved Examples</h2>
+        </div>
+        
+      <ol class="step-list">
+        <li><strong>Example 1 &mdash; Linear Course Chain:</strong> <code>0 &rarr; 1 &rarr; 2 &rarr; 3</code>.<br>
+          DFS reaches 3 first, then finishes 2, 1, 0. Finish stack = <code>[3, 2, 1, 0]</code>.<br>
+          Reverse = <strong><code>0 &rarr; 1 &rarr; 2 &rarr; 3</code></strong>.</li>
+        <li><strong>Example 2 &mdash; 6-Node Prerequisite Graph:</strong> Edges <code>5&rarr;2, 5&rarr;0, 4&rarr;0, 4&rarr;1, 2&rarr;3, 3&rarr;1</code>.<br>
+          DFS finishes nodes in order <code>[0, 1, 3, 2, 4, 5]</code>.<br>
+          Reverse = <strong><code>5 &rarr; 4 &rarr; 2 &rarr; 3 &rarr; 1 &rarr; 0</code></strong>. (Note: a DAG can have multiple valid answers!)</li>
+        <li><strong>Example 3 &mdash; Graph with Cycle:</strong> <code>0 &rarr; 1 &rarr; 2 &rarr; 0</code>.<br>
+          While 0, 1, and 2 are all marked <em>Visiting (1)</em>, DFS follows <code>2 &rarr; 0</code> and hits state 1.<br>
+          <strong>Result:</strong> Cycle detected! No topological ordering is possible.</li>
+      </ol>
+      </section>
+      
+      <section class="doc-section" id="pseudo">
+        <div class="sec-heading">
+          <h2>4. Algorithm / Pseudocode</h2>
+        </div>
+        
+        <div class="code-card" id="tpseudo-3-card">
+          <div class="code-toolbar">
+            <span>Pseudocode</span>
+            <div class="code-actions">
+              <button class="code-btn" type="button" data-expand-card="tpseudo-3-card">Expand</button>
+              <button class="code-btn" type="button" data-copy-target="tpseudo-3">Copy</button>
+              
+            </div>
+          </div>
+          <pre><code id="tpseudo-3">TOPO_SORT_DFS(V, adj):
+  state[0..V-1] = 0          // 0=unvisited, 1=visiting, 2=done
+  stack = empty list
+  hasCycle = false
+
+  DFS(u):
+      state[u] = 1
+      for each neighbor v in adj[u]:
+          if state[v] == 1:
+              hasCycle = true
+              return
+          if state[v] == 0:
+              DFS(v)
+      state[u] = 2
+      stack.push(u)
+
+  for i = 0 to V - 1:
+      if state[i] == 0:
+          DFS(i)
+
+  if hasCycle: return &quot;NO VALID ORDER (Cycle found)&quot;
+  return reverse(stack)</code></pre>
+        </div>
+      </section>
+      
+      <section class="doc-section" id="complexity">
+        <div class="sec-heading">
+          <h2>5. Time &amp; Space Complexity Analysis</h2>
+        </div>
+        
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Algorithm</th><th>Best / Avg / Worst Time</th><th>Extra Space</th><th>Cycle Detection</th></tr></thead>
+          <tbody>
+            <tr><td>DFS Topological Sort</td><td class="num">O(V + E)</td><td class="num">O(V)</td><td>Yes (3-color state)</td></tr>
+            <tr><td>Kahn's Algorithm (BFS)</td><td class="num">O(V + E)</td><td class="num">O(V)</td><td>Yes (count &lt; V)</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>Each vertex is visited once and each directed edge is checked once, giving true linear time <code>O(V + E)</code> with an adjacency list.</p>
+      </section>
+      
+      <section class="doc-section" id="apps">
+        <div class="sec-heading">
+          <h2>6. Practical Applications</h2>
+        </div>
+        
+      <ul>
+        <li>Build systems (<code>make</code>, Gradle, npm, compilers) deciding which file to compile first.</li>
+        <li>College course prerequisite planning.</li>
+        <li>Spreadsheet formula recalculation order (Excel / Google Sheets).</li>
+        <li>Task scheduling in project management (PERT / CPM charts).</li>
+      </ul>
+      </section>
+      
+      <section class="doc-section" id="refs">
+        <div class="sec-heading">
+          <h2>7. References</h2>
+        </div>
+        
+      <ul>
+        <li>CLRS, <em>Introduction to Algorithms</em>, Section 22.4 (Topological Sort).</li>
+        <li>CP-Algorithms &mdash; <em>Topological Sorting</em>.</li>
+      </ul>
+      </section>
+
+      <div class="page-pager"><a class="pager-link" href="combinatorial.html"><span class="pager-dir">&larr; Previous</span><span class="pager-title">Combinatorial Objects</span></a><a class="pager-link" href="skip-lists.html" style="text-align:right;"><span class="pager-dir">Next &rarr;</span><span class="pager-title">Skip Lists</span></a></div>
+    </main>
+  </div>
+  
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div>Monil Parganiha (Roll No. 547, USN: 01FE25BCS365) &ndash; KLE Technological University, Hubballi &middot; Academic Year 2026-27</div>
+      <div>
+        <a href="../index.html">Home</a> &middot;
+        <a href="../theory.html">Theory</a> &middot;
+        <a href="../lab.html">Lab</a> &middot;
+        <a href="../references.html">References</a>
+      </div>
+    </div>
+  </footer>
+  <script src="../assets/app.js"></script>
+  
+</body>
+</html>

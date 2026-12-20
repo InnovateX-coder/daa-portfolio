@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lab: Topological Sorting using DFS - Monil Parganiha DAA Portfolio</title>
+  <meta name="description" content="DAA Self-Learning Portfolio by Monil Parganiha, Roll No. 547, USN 01FE25BCS365, Semester III, KLE Technological University, Hubballi." />
+  <link rel="stylesheet" href="../assets/styles.css" />
+</head>
+<body>
+  
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="../index.html">
+        Monil Parganiha
+        <span class="brand-sub">Roll No. 547 | KLE Tech &middot; DAA Portfolio</span>
+      </a>
+      <nav class="top-nav" aria-label="Main navigation">
+        <a href="../index.html" class="">Home</a>
+        <a href="../about.html" class="">About Me</a>
+        <a href="../theory.html" class="">Theory</a>
+        <a href="../lab.html" class="active">Lab</a>
+        <a href="../references.html" class="">References</a>
+      </nav>
+      <div class="header-actions">
+        <button class="icon-btn theme-btn" type="button" data-theme-toggle>Dark</button>
+        <button class="icon-btn menu-btn" type="button" data-menu-toggle aria-label="Toggle menu">Menu</button>
+      </div>
+    </div>
+  </header>
+  
+  <div class="doc-layout">
+    <aside class="doc-sidebar" aria-label="Lab navigation">
+      <div class="sidebar-title">Contents</div>
+      <ul class="toc-list">
+        <li><a href="#problem">1. Problem Definition</a></li>
+        <li><a href="#pseudocode">2. Algorithm / Pseudocode</a></li>
+        <li><a href="#code">3. Program Implementation</a></li>
+        <li><a href="#output">4. Sample Input &amp; Output</a></li>
+        <li><a href="#dryrun">5. Dry Run / Trace</a></li>
+        <li><a href="#tests">6. Test Cases</a></li>
+        <li><a href="#time">7. Time Complexity</a></li>
+        <li><a href="#space">8. Space Complexity</a></li>
+        <li><a href="#perf">9. Performance Observation</a></li>
+        <li><a href="#compare">10. Comparison</a></li>
+        <li><a href="#conclusion">11. Conclusion</a></li>
+        <li><a href="#demo">Interactive Demo</a></li>
+      </ul>
+      <hr class="sidebar-divider" />
+      <div class="sidebar-title">All Lab Topics</div>
+      <ul class="toc-list">
+        <li><a href="strassen.html" class="">1. Strassen's Matrix</a></li>
+          <li><a href="combinatorial.html" class="">2. Combinatorial Objects</a></li>
+          <li><a href="topological-sort.html" class="active">3. Topological Sort</a></li>
+          <li><a href="skip-list.html" class="">4. Skip List</a></li>
+          <li><a href="boyer-moore.html" class="">5. Boyer-Moore</a></li>
+          <li><a href="tsp.html" class="">6. TSP (Branch & Bound)</a></li>
+      </ul>
+    </aside>
+    <main class="doc-main">
+      <div class="breadcrumb">
+        <a href="../index.html">Home</a> <span>/</span>
+        <a href="../lab.html">Lab</a> <span>/</span>
+        <span>Topological Sort</span>
+      </div>
+      <div class="page-header">
+        <div class="hero-kicker">Lab 3 of 6 &middot; Graph DFS vs. Kahn's BFS</div>
+        <h1>Topological Sorting using DFS</h1>
+        <p>Order directed acyclic graph (DAG) tasks so every prerequisite appears before dependent tasks.</p>
+        <div class="header-links">
+          <a href="../code/topological-sort.js" target="_blank" rel="noopener">Source file: topological-sort.js</a>
+          <a href="../theory/topological-sort.html">Corresponding Theory notes &rarr;</a>
+        </div>
+      </div>
+
+      
+      <section class="doc-section" id="problem">
+        <div class="sec-heading">
+          <h2>1. Problem Definition</h2>
+        </div>
+        
+    <p>Given a directed graph with <strong>V</strong> vertices and a list of directed edges <code>u &rarr; v</code>,
+    find a linear ordering of all vertices such that for every edge <code>u &rarr; v</code>, vertex <strong>u comes before v</strong>.
+    If the graph contains a cycle, detect and report it clearly.</p>
+      </section>
+      
+      <section class="doc-section" id="pseudocode">
+        <div class="sec-heading">
+          <h2>2. Algorithm / Pseudocode</h2>
+        </div>
+        
+        <div class="code-card" id="lpseudo-2-card">
+          <div class="code-toolbar">
+            <span>Pseudocode</span>
+            <div class="code-actions">
+              <button class="code-btn" type="button" data-expand-card="lpseudo-2-card">Expand</button>
+              <button class="code-btn" type="button" data-copy-target="lpseudo-2">Copy</button>
+              
+            </div>
+          </div>
+          <pre><code id="lpseudo-2">TOPO_SORT_DFS(V, edges):
+  build adjacency list adj[0..V-1]
+  state[0..V-1] = 0          // 0=unvisited, 1=visiting, 2=done
+  stack = []
+  hasCycle = false
+
+  DFS(u):
+      state[u] = 1
+      for each v in adj[u]:
+          if state[v] == 1: hasCycle = true; return
+          if state[v] == 0: DFS(v)
+      state[u] = 2
+      stack.push(u)
+
+  for i = 0 to V - 1:
+      if state[i] == 0: DFS(i)
+  return hasCycle ? &quot;CYCLE&quot; : reverse(stack)</code></pre>
+        </div>
+      </section>
+      
+      <section class="doc-section" id="code">
+        <div class="sec-heading">
+          <h2>3. Program Implementation</h2>
+        </div>
+        <p>Written in plain <strong>JavaScript (Node.js)</strong>. Run locally using <code>node code/topological-sort.js</code>.</p>
+        <div class="code-card" id="lcode-2-card">
+          <div class="code-toolbar">
+            <span>code/topological-sort.js</span>
+            <div class="code-actions">
+              <button class="code-btn" type="button" data-expand-card="lcode-2-card">Expand</button>
+              <button class="code-btn" type="button" data-copy-target="lcode-2">Copy</button>
+              <a class="code-btn" href="../code/topological-sort.js" target="_blank" rel="noopener">Open file</a>
+            </div>
+          </div>
+          <pre><code id="lcode-2">/**
+ * Algorithm : Topological Sorting using DFS (with Kahn's BFS for comparison)
+ * Student   : Monil Parganiha | Roll No.: 547 | USN: 01FE25BCS365
+ * Course    : Design and Analysis of Algorithms Lab (Semester III)
+ * Run       : node code/topological-sort.js
+ */
+
+// Build adjacency list from vertex count V and directed edge list [[u, v], ...]
+function buildGraph(V, edges) {
+  const adj = Array.from({ length: V }, () =&gt; []);
+  for (const [u, v] of edges) {
+    adj[u].push(v);
+  }
+  return adj;
+}
+
+/**
+ * DFS-based Topological Sort
+ * Color states:
+ *   0 = unvisited
+ *   1 = currently visiting (in recursion stack -&gt; cycle if seen again!)
+ *   2 = completely visited (pushed to stack)
+ */
+function topologicalSortDFS(V, edges) {
+  const adj = buildGraph(V, edges);
+  const state = new Array(V).fill(0);
+  const finishStack = [];
+  let hasCycle = false;
+
+  function dfs(u) {
+    if (hasCycle) return;
+    state[u] = 1; // mark node as visiting
+
+    for (const v of adj[u]) {
+      if (state[v] === 1) {
+        // Back edge found! Graph is NOT a DAG.
+        hasCycle = true;
+        return;
+      }
+      if (state[v] === 0) {
+        dfs(v);
+      }
+    }
+
+    state[u] = 2; // mark node as done
+    finishStack.push(u); // add after all its neighbors finish
+  }
+
+  for (let i = 0; i &lt; V; i++) {
+    if (state[i] === 0) {
+      dfs(i);
+    }
+  }
+
+  if (hasCycle) {
+    return { hasCycle: true, order: [] };
+  }
+  return { hasCycle: false, order: finishStack.reverse() };
+}
+
+// Alternative approach: Kahn's Algorithm (BFS with in-degrees)
+function topologicalSortKahn(V, edges) {
+  const adj = buildGraph(V, edges);
+  const inDegree = new Array(V).fill(0);
+
+  for (const [, v] of edges) {
+    inDegree[v]++;
+  }
+
+  // Start with all vertices that have 0 incoming edges
+  const queue = [];
+  for (let i = 0; i &lt; V; i++) {
+    if (inDegree[i] === 0) queue.push(i);
+  }
+
+  const order = [];
+  let head = 0;
+  while (head &lt; queue.length) {
+    const u = queue[head++];
+    order.push(u);
+
+    for (const v of adj[u]) {
+      inDegree[v]--;
+      if (inDegree[v] === 0) {
+        queue.push(v);
+      }
+    }
+  }
+
+  if (order.length !== V) {
+    return { hasCycle: true, order: [] };
+  }
+  return { hasCycle: false, order };
+}
+
+// Helper: verify that for every edge u -&gt; v, u appears before v in order
+function isValidTopoOrder(V, edges, order) {
+  if (order.length !== V) return false;
+  const pos = new Array(V);
+  order.forEach((node, idx) =&gt; {
+    pos[node] = idx;
+  });
+  return edges.every(([u, v]) =&gt; pos[u] &lt; pos[v]);
+}
+
+if (require.main === module) {
+  console.log(&quot;=== Topological Sorting using DFS Demo ===\n&quot;);
+
+  // Classic 6-node course prerequisite DAG
+  const V = 6;
+  const edges = [
+    [5, 2],
+    [5, 0],
+    [4, 0],
+    [4, 1],
+    [2, 3],
+    [3, 1],
+  ];
+
+  const dfsRes = topologicalSortDFS(V, edges);
+  const kahnRes = topologicalSortKahn(V, edges);
+
+  console.log(&quot;Vertices:&quot;, V);
+  console.log(&quot;Edges   :&quot;, edges.map(([u, v]) =&gt; `${u}-&gt;${v}`).join(&quot;, &quot;));
+  console.log(&quot;DFS Topo Order   :&quot;, dfsRes.order.join(&quot; -&gt; &quot;));
+  console.log(&quot;Kahn's Topo Order:&quot;, kahnRes.order.join(&quot; -&gt; &quot;));
+  console.log(&quot;Valid DFS Order? :&quot;, isValidTopoOrder(V, edges, dfsRes.order));
+
+  console.log(&quot;\n--- Test Case Summary ---&quot;);
+  const testCases = [
+    { name: &quot;Standard 6-node DAG&quot;, V: 6, edges, expectCycle: false },
+    { name: &quot;Linear chain (0-&gt;1-&gt;2-&gt;3)&quot;, V: 4, edges: [[0, 1], [1, 2], [2, 3]], expectCycle: false },
+    { name: &quot;Single node (no edges)&quot;, V: 1, edges: [], expectCycle: false },
+    { name: &quot;Disconnected DAG (no edges)&quot;, V: 4, edges: [], expectCycle: false },
+    { name: &quot;Cycle detected (0-&gt;1-&gt;2-&gt;0)&quot;, V: 3, edges: [[0, 1], [1, 2], [2, 0]], expectCycle: true },
+    { name: &quot;Self-loop (1-&gt;1)&quot;, V: 2, edges: [[1, 1]], expectCycle: true },
+  ];
+
+  for (const t of testCases) {
+    const res = topologicalSortDFS(t.V, t.edges);
+    const ok = t.expectCycle
+      ? res.hasCycle
+      : !res.hasCycle &amp;&amp; isValidTopoOrder(t.V, t.edges, res.order);
+    console.log(
+      `${ok ? &quot;PASS&quot; : &quot;FAIL&quot;} | ${t.name} -&gt; ${res.hasCycle ? &quot;CYCLE DETECTED&quot; : &quot;[&quot; + res.order.join(&quot;, &quot;) + &quot;]&quot;}`
+    );
+  }
+}
+
+module.exports = { topologicalSortDFS, topologicalSortKahn, isValidTopoOrder };
+</code></pre>
+        </div>
+      </section>
+      
+      <section class="doc-section" id="output">
+        <div class="sec-heading">
+          <h2>4. Sample Input and Output</h2>
+        </div>
+        
+    <div class="console-box"><span class="console-label">Console output from running node code/topological-sort.js</span>=== Topological Sorting using DFS Demo ===
+
+Vertices: 6
+Edges   : 5->2, 5->0, 4->0, 4->1, 2->3, 3->1
+DFS Topo Order   : 5 -> 4 -> 2 -> 3 -> 1 -> 0
+Kahn's Topo Order: 4 -> 5 -> 2 -> 0 -> 3 -> 1
+Valid DFS Order? : true
+
+--- Test Case Summary ---
+PASS | Standard 6-node DAG -> [5, 4, 2, 3, 1, 0]
+PASS | Linear chain (0->1->2->3) -> [0, 1, 2, 3]
+PASS | Single node (no edges) -> [0]
+PASS | Disconnected DAG (no edges) -> [3, 2, 1, 0]
+PASS | Cycle detected (0->1->2->0) -> CYCLE DETECTED
+PASS | Self-loop (1->1) -> CYCLE DETECTED</div>
+      </section>
+      
+      <section class="doc-section" id="dryrun">
+        <div class="sec-heading">
+          <h2>5. Dry Run</h2>
+        </div>
+        
+    <p>Trace on 6-node DAG with edges <code>5&rarr;2, 5&rarr;0, 4&rarr;0, 4&rarr;1, 2&rarr;3, 3&rarr;1</code> (loop <code>i = 0..5</code>):</p>
+    <ol class="step-list">
+      <li><code>i = 0</code>: no outgoing edges &rarr; push <strong>0</strong>. Stack: <code>[0]</code>.</li>
+      <li><code>i = 1</code>: no outgoing edges &rarr; push <strong>1</strong>. Stack: <code>[0, 1]</code>.</li>
+      <li><code>i = 2</code>: visits 3 &rarr; neighbor 1 is already done &rarr; push <strong>3</strong>, then push <strong>2</strong>. Stack: <code>[0, 1, 3, 2]</code>.</li>
+      <li><code>i = 4</code>: neighbors 0 and 1 already done &rarr; push <strong>4</strong>. Stack: <code>[0, 1, 3, 2, 4]</code>.</li>
+      <li><code>i = 5</code>: neighbors 2 and 0 already done &rarr; push <strong>5</strong>. Stack: <code>[0, 1, 3, 2, 4, 5]</code>.</li>
+      <li>Reverse the stack: <strong><code>5 &rarr; 4 &rarr; 2 &rarr; 3 &rarr; 1 &rarr; 0</code></strong>. Check every edge: 5 before 2 &amp; 0, 4 before 0 &amp; 1, 2 before 3, 3 before 1 &mdash; all valid!</li>
+    </ol>
+      </section>
+      
+      <section class="doc-section" id="tests">
+        <div class="sec-heading">
+          <h2>6. Test Cases</h2>
+        </div>
+        <div class="table-wrap"><table>
+    <thead><tr><th>ID</th><th>Type</th><th>Input</th><th>Expected</th><th>Actual</th><th>Status</th></tr></thead>
+    <tbody>
+      <tr><td class="num">T1</td><td>Normal</td><td>6-node prerequisite DAG</td><td>Valid order</td><td>[5, 4, 2, 3, 1, 0]</td><td><span class="badge badge-pass">PASS</span></td></tr><tr><td class="num">T2</td><td>Normal</td><td>Linear chain 0&rarr;1&rarr;2&rarr;3</td><td>[0, 1, 2, 3]</td><td>[0, 1, 2, 3]</td><td><span class="badge badge-pass">PASS</span></td></tr><tr><td class="num">T3</td><td>Boundary</td><td>Single node (V=1, no edges)</td><td>[0]</td><td>[0]</td><td><span class="badge badge-pass">PASS</span></td></tr><tr><td class="num">T4</td><td>Special</td><td>Disconnected DAG (V=4, no edges)</td><td>Any permutation of 0..3</td><td>[3, 2, 1, 0]</td><td><span class="badge badge-pass">PASS</span></td></tr><tr><td class="num">T5</td><td>Special</td><td>Cycle 0&rarr;1&rarr;2&rarr;0</td><td>CYCLE DETECTED</td><td>CYCLE DETECTED</td><td><span class="badge badge-pass">PASS</span></td></tr><tr><td class="num">T6</td><td>Boundary</td><td>Self-loop 1&rarr;1</td><td>CYCLE DETECTED</td><td>CYCLE DETECTED</td><td><span class="badge badge-pass">PASS</span></td></tr>
+    </tbody>
+  </table></div>
+      </section>
+      
+      <section class="doc-section" id="time">
+        <div class="sec-heading">
+          <h2>7. Time Complexity Analysis</h2>
+        </div>
+        
+    <div class="table-wrap"><table>
+      <thead><tr><th>Case</th><th>Complexity</th><th>Reason</th></tr></thead>
+      <tbody>
+        <tr><td>Best / Avg / Worst</td><td class="num">O(V + E)</td><td>Each vertex is colored once and every edge is explored at most once.</td></tr>
+      </tbody>
+    </table></div>
+      </section>
+      
+      <section class="doc-section" id="space">
+        <div class="sec-heading">
+          <h2>8. Space Complexity Analysis</h2>
+        </div>
+        
+    <p>Adjacency list uses <code>O(V + E)</code>. Algorithm working memory uses <strong>O(V)</strong> for the <code>state</code> array, finish stack, and recursion call stack.</p>
+      </section>
+      
+      <section class="doc-section" id="perf">
+        <div class="sec-heading">
+          <h2>9. Performance Observation (Table and Graph)</h2>
+        </div>
+        
+    <p>Measured on randomly generated DAGs with <code>E &approx; 2V</code> in Node.js (averaged over multiple runs):</p>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Vertices (V)</th><th>Edges (E)</th><th>DFS Time (ms)</th><th>Kahn's BFS Time (ms)</th></tr></thead>
+      <tbody><tr><td class="num">100</td><td class="num">197</td><td class="num">0.0417 ms</td><td class="num">0.0429 ms</td></tr><tr><td class="num">300</td><td class="num">597</td><td class="num">0.0477 ms</td><td class="num">0.0662 ms</td></tr><tr><td class="num">600</td><td class="num">1197</td><td class="num">0.0641 ms</td><td class="num">0.1310 ms</td></tr><tr><td class="num">1000</td><td class="num">1997</td><td class="num">0.1134 ms</td><td class="num">0.2205 ms</td></tr><tr><td class="num">2000</td><td class="num">3997</td><td class="num">0.2338 ms</td><td class="num">0.3961 ms</td></tr><tr><td class="num">4000</td><td class="num">7997</td><td class="num">0.2995 ms</td><td class="num">0.4268 ms</td></tr></tbody>
+    </table></div>
+    <div class="chart-box">
+      <div class="chart-title">Topological Sort Time: DFS vs. Kahn's BFS</div>
+      <div class="chart-sub">Both methods grow cleanly as a straight line confirming O(V + E) behavior.</div>
+      <div id="chart-topo"></div>
+    </div>
+      </section>
+      
+      <section class="doc-section" id="compare">
+        <div class="sec-heading">
+          <h2>10. Comparison with Alternative Method</h2>
+        </div>
+        
+    <div class="table-wrap"><table>
+      <thead><tr><th>Feature</th><th>DFS Topological Sort</th><th>Kahn's Algorithm (BFS)</th></tr></thead>
+      <tbody>
+        <tr><td>Core Structure</td><td>Recursion stack + finish order</td><td>In-degree array + queue</td></tr>
+        <tr><td>Time Complexity</td><td class="num">O(V + E)</td><td class="num">O(V + E)</td></tr>
+        <tr><td>Cycle Detection</td><td>Hits state = 1 (visiting node)</td><td>Final order length &lt; V</td></tr>
+        <tr><td>Very Deep Graphs</td><td>Risk of call-stack overflow</td><td>Safe (iterative queue)</td></tr>
+        <tr><td>Lexicographically Smallest</td><td>Harder</td><td>Easy (use a min-heap)</td></tr>
+      </tbody>
+    </table></div>
+      </section>
+      
+      <section class="doc-section" id="conclusion">
+        <div class="sec-heading">
+          <h2>11. Conclusion</h2>
+        </div>
+        
+    <p>DFS topological sorting is clean, short, and runs in true linear <code>O(V + E)</code> time. At <code>V = 4,000, E = 7,997</code>, DFS finished in <strong>0.30 ms</strong> and Kahn's BFS finished in <strong>0.43 ms</strong>. Adding 3-color cycle detection ensures unsafe graphs with loops are caught right away.</p><p style="margin-top:0.85rem;font-size:0.9rem;color:var(--text-muted);"><strong>References:</strong> See the full <a href="../references.html">References page</a> for textbooks, docs, and video lectures used.</p>
+      </section>
+
+      <section class="doc-section" id="demo">
+        <div class="sec-heading">
+          <h2>Interactive Demonstration</h2>
+        </div>
+        
+    <div class="demo-panel">
+      <div class="demo-head"><strong>DAG Topological Sort Tester</strong><button class="btn btn-primary" type="button" onclick="DAADemos.runTopoSort()">Run DFS Sort</button></div>
+      <div class="demo-controls">
+        <label>V: <input class="demo-input" id="topo-v" type="number" min="1" max="12" value="6" style="width:65px"></label>
+        <label>Edges: <input class="demo-input" id="topo-edges" value="5->2, 5->0, 4->0, 4->1, 2->3, 3->1" style="width:310px"></label>
+      </div>
+      <div class="demo-output" id="topo-demo-out"></div>
+    </div>
+      </section>
+
+      <div class="page-pager"><a class="pager-link" href="combinatorial.html"><span class="pager-dir">&larr; Previous</span><span class="pager-title">Combinatorial Objects</span></a><a class="pager-link" href="skip-list.html" style="text-align:right;"><span class="pager-dir">Next &rarr;</span><span class="pager-title">Skip List</span></a></div>
+    </main>
+  </div>
+  
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div>Monil Parganiha (Roll No. 547, USN: 01FE25BCS365) &ndash; KLE Technological University, Hubballi &middot; Academic Year 2026-27</div>
+      <div>
+        <a href="../index.html">Home</a> &middot;
+        <a href="../theory.html">Theory</a> &middot;
+        <a href="../lab.html">Lab</a> &middot;
+        <a href="../references.html">References</a>
+      </div>
+    </div>
+  </footer>
+  <script src="../assets/app.js"></script>
+  
+  <script src="../assets/charts.js"></script>
+  <script src="../assets/demos.js"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      
+    renderLineChart("chart-topo", {
+      labels: ["V=100","V=300","V=600","V=1000","V=2000","V=4000"],
+      xLabel: "Graph Size (Vertices, E ≈ 2V)",
+      yLabel: "Time (ms)",
+      unit: "ms",
+      series: [
+        { name: "DFS Topological Sort", color: "#0f766e", values: [0.0417,0.0477,0.0641,0.1134,0.2338,0.2995] },
+        { name: "Kahn's BFS Sort", color: "#c26d0a", values: [0.0429,0.0662,0.131,0.2205,0.3961,0.4268] }
+      ]
+    });
+    DAADemos.runTopoSort();
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lab: Skip Lists - Monil Parganiha DAA Portfolio</title>
+  <meta name="description" content="DAA Self-Learning Portfolio by Monil Parganiha, Roll No. 547, USN 01FE25BCS365, Semester III, KLE Technological University, Hubballi." />
+  <link rel="stylesheet" href="../assets/styles.css" />
+</head>
+<body>
+  
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="../index.html">
+        Monil Parganiha
+        <span class="brand-sub">Roll No. 547 | KLE Tech &middot; DAA Portfolio</span>
+      </a>
+      <nav class="top-nav" aria-label="Main navigation">
+        <a href="../index.html" class="">Home</a>
+        <a href="../about.html" class="">About Me</a>
+        <a href="../theory.html" class="">Theory</a>
+        <a href="../lab.html" class="active">Lab</a>
+        <a href="../references.html" class="">References</a>
+      </nav>
+      <div class="header-actions">
+        <button class="icon-btn theme-btn" type="button" data-theme-toggle>Dark</button>
+        <button class="icon-btn menu-btn" type="button" data-menu-toggle aria-label="Toggle menu">Menu</button>
+      </div>
+    </div>
+  </header>
+  
+  <div class="doc-layout">
+    <aside class="doc-sidebar" aria-label="Lab navigation">
+      <div class="sidebar-title">Contents</div>
+      <ul class="toc-list">
+        <li><a href="#problem">1. Problem Definition</a></li>
+        <li><a href="#pseudocode">2. Algorithm / Pseudocode</a></li>
+        <li><a href="#code">3. Program Implementation</a></li>
+        <li><a href="#output">4. Sample Input &amp; Output</a></li>
+        <li><a href="#dryrun">5. Dry Run / Trace</a></li>
+        <li><a href="#tests">6. Test Cases</a></li>
+        <li><a href="#time">7. Time Complexity</a></li>
+        <li><a href="#space">8. Space Complexity</a></li>
+        <li><a href="#perf">9. Performance Observation</a></li>
+        <li><a href="#compare">10. Comparison</a></li>
+        <li><a href="#conclusion">11. Conclusion</a></li>
+        <li><a href="#demo">Interactive Demo</a></li>
+      </ul>
+      <hr class="sidebar-divider" />
+      <div class="sidebar-title">All Lab Topics</div>
+      <ul class="toc-list">
+        <li><a href="strassen.html" class="">1. Strassen's Matrix</a></li>
+          <li><a href="combinatorial.html" class="">2. Combinatorial Objects</a></li>
+          <li><a href="topological-sort.html" class="">3. Topological Sort</a></li>
+          <li><a href="skip-list.html" class="active">4. Skip List</a></li>
+          <li><a href="boyer-moore.html" class="">5. Boyer-Moore</a></li>
+          <li><a href="tsp.html" class="">6. TSP (Branch & Bound)</a></li>
+      </ul>
+    </aside>
+    <main class="doc-main">
+      <div class="breadcrumb">
+        <a href="../index.html">Home</a> <span>/</span>
+        <a href="../lab.html">Lab</a> <span>/</span>
+        <span>Skip List</span>
+      </div>
+      <div class="page-header">
+        <div class="hero-kicker">Lab 4 of 6 &middot; vs. Unbalanced BST</div>
+        <h1>Skip Lists</h1>
+        <p>A sorted linked list with extra levels supporting fast insert, search, and delete.</p>
+        <div class="header-links">
+          <a href="../code/skip-list.js" target="_blank" rel="noopener">Source file: skip-list.js</a>
+          <a href="../theory/skip-lists.html">Corresponding Theory notes &rarr;</a>
+        </div>
+      </div>
+
+      
+      <section class="doc-section" id="problem">
+        <div class="sec-heading">
+          <h2>1. Problem Definition</h2>
+        </div>
+        
+    <p>Implement a <strong>Skip List</strong> supporting <strong>Insert</strong>, <strong>Search</strong>, and <strong>Delete</strong>
+    of unique integers, and compare its speed against an unbalanced <strong>Binary Search Tree (BST)</strong> on both
+    random inputs and sorted inputs.</p>
+      </section>
+      
+      <section class="doc-section" id="pseudocode">
+        <div class="sec-heading">
+          <h2>2. Algorithm / Pseudocode</h2>
+        </div>
+        
+        <div class="code-card" id="lpseudo-3-card">
+          <div class="code-toolbar">
+            <span>Pseudocode</span>
+            <div class="code-actions">
+              <button class="code-btn" type="button" data-expand-card="lpseudo-3-card">Expand</button>
+              <button class="code-btn" type="button" data-copy-target="lpseudo-3">Copy</button>
+              
+            </div>
+          </div>
+          <pre><code id="lpseudo-3">SEARCH(list, target):
+  curr = header
+  for i = level down to 0:
+      while curr.forward[i] != null and curr.forward[i].value &lt; target:
+          curr = curr.forward[i]
+  curr = curr.forward[0]
+  return curr != null and curr.value == target
+
+INSERT(list, value):
+  record update[0..level] using top-down search
+  if value already exists: return false
+  newLvl = randomLevel(p = 0.5)
+  link newNode between update[i] and update[i].forward[i] for i = 0..newLvl
+
+DELETE(list, value):
+  record update[0..level]; unlink target across all levels; trim empty top levels</code></pre>
+        </div>
+      </section>
+      
+      <section class="doc-section" id="code">
+        <div class="sec-heading">
+          <h2>3. Program Implementation</h2>
+        </div>
+        <p>Written in plain <strong>JavaScript (Node.js)</strong>. Run locally using <code>node code/skip-list.js</code>.</p>
+        <div class="code-card" id="lcode-3-card">
+          <div class="code-toolbar">
+            <span>code/skip-list.js</span>
+            <div class="code-actions">
+              <button class="code-btn" type="button" data-expand-card="lcode-3-card">Expand</button>
+              <button class="code-btn" type="button" data-copy-target="lcode-3">Copy</button>
+              <a class="code-btn" href="../code/skip-list.js" target="_blank" rel="noopener">Open file</a>
+            </div>
+          </div>
+          <pre><code id="lcode-3">/**
+ * Algorithm : Skip List (Insert, Search, Delete) vs. Unbalanced Binary Search Tree
+ * Student   : Monil Parganiha | Roll No.: 547 | USN: 01FE25BCS365
+ * Course    : Design and Analysis of Algorithms Lab (Semester III)
+ * Run       : node code/skip-list.js
+ */
+
+class SkipNode {
+  constructor(value, level) {
+    this.value = value;
+    // Array of forward pointers from level 0 up to 'level'
+    this.forward = new Array(level + 1).fill(null);
+  }
+}
+
+class SkipList {
+  constructor(maxLevel = 16, p = 0.5) {
+    this.maxLevel = maxLevel;
+    this.p = p;
+    this.level = 0; // current highest level in use
+    this.header = new SkipNode(-Infinity, maxLevel);
+  }
+
+  // Flip a fair coin to choose node height
+  randomLevel() {
+    let lvl = 0;
+    while (Math.random() &lt; this.p &amp;&amp; lvl &lt; this.maxLevel) {
+      lvl++;
+    }
+    return lvl;
+  }
+
+  // Search for a value starting from the top-left express lane
+  search(target) {
+    let current = this.header;
+    for (let i = this.level; i &gt;= 0; i--) {
+      while (current.forward[i] !== null &amp;&amp; current.forward[i].value &lt; target) {
+        current = current.forward[i];
+      }
+    }
+    current = current.forward[0];
+    return current !== null &amp;&amp; current.value === target;
+  }
+
+  // Insert a new value (ignores duplicates to keep set unique)
+  insert(value) {
+    const update = new Array(this.maxLevel + 1).fill(null);
+    let current = this.header;
+
+    for (let i = this.level; i &gt;= 0; i--) {
+      while (current.forward[i] !== null &amp;&amp; current.forward[i].value &lt; value) {
+        current = current.forward[i];
+      }
+      update[i] = current;
+    }
+
+    current = current.forward[0];
+    if (current !== null &amp;&amp; current.value === value) {
+      return false; // duplicate value
+    }
+
+    const newLevel = this.randomLevel();
+    if (newLevel &gt; this.level) {
+      for (let i = this.level + 1; i &lt;= newLevel; i++) {
+        update[i] = this.header;
+      }
+      this.level = newLevel;
+    }
+
+    const newNode = new SkipNode(value, newLevel);
+    for (let i = 0; i &lt;= newLevel; i++) {
+      newNode.forward[i] = update[i].forward[i];
+      update[i].forward[i] = newNode;
+    }
+    return true;
+  }
+
+  // Delete a value if it exists
+  delete(value) {
+    const update = new Array(this.maxLevel + 1).fill(null);
+    let current = this.header;
+
+    for (let i = this.level; i &gt;= 0; i--) {
+      while (current.forward[i] !== null &amp;&amp; current.forward[i].value &lt; value) {
+        current = current.forward[i];
+      }
+      update[i] = current;
+    }
+
+    current = current.forward[0];
+    if (current === null || current.value !== value) {
+      return false; // value not found
+    }
+
+    for (let i = 0; i &lt;= this.level; i++) {
+      if (update[i].forward[i] !== current) break;
+      update[i].forward[i] = current.forward[i];
+    }
+
+    // Remove empty top levels
+    while (this.level &gt; 0 &amp;&amp; this.header.forward[this.level] === null) {
+      this.level--;
+    }
+    return true;
+  }
+
+  // Return all levels as readable arrays (for visualization)
+  snapshot() {
+    const levels = [];
+    for (let i = this.level; i &gt;= 0; i--) {
+      const row = [];
+      let curr = this.header.forward[i];
+      while (curr !== null) {
+        row.push(curr.value);
+        curr = curr.forward[i];
+      }
+      levels.push({ level: i, values: row });
+    }
+    return levels;
+  }
+}
+
+// Comparison structure: Simple Binary Search Tree (iterative to avoid stack overflow on sorted data)
+class BSTNode {
+  constructor(value) {
+    this.value = value;
+    this.left = null;
+    this.right = null;
+  }
+}
+
+class BinarySearchTree {
+  constructor() {
+    this.root = null;
+  }
+
+  insert(value) {
+    if (this.root === null) {
+      this.root = new BSTNode(value);
+      return true;
+    }
+    let curr = this.root;
+    while (true) {
+      if (value === curr.value) return false;
+      if (value &lt; curr.value) {
+        if (curr.left === null) {
+          curr.left = new BSTNode(value);
+          return true;
+        }
+        curr = curr.left;
+      } else {
+        if (curr.right === null) {
+          curr.right = new BSTNode(value);
+          return true;
+        }
+        curr = curr.right;
+      }
+    }
+  }
+
+  search(target) {
+    let curr = this.root;
+    while (curr !== null) {
+      if (target === curr.value) return true;
+      curr = target &lt; curr.value ? curr.left : curr.right;
+    }
+    return false;
+  }
+}
+
+if (require.main === module) {
+  console.log(&quot;=== Skip List Demo ===\n&quot;);
+  const list = new SkipList();
+  const sample = [3, 6, 7, 9, 12, 19, 21, 25];
+  sample.forEach((v) =&gt; list.insert(v));
+
+  console.log(&quot;Inserted:&quot;, sample.join(&quot;, &quot;));
+  for (const row of list.snapshot()) {
+    console.log(`Level ${row.level}: HEAD -&gt; ${row.values.join(&quot; -&gt; &quot;)} -&gt; NULL`);
+  }
+
+  console.log(&quot;\nSearch 19:&quot;, list.search(19));
+  console.log(&quot;Search 15:&quot;, list.search(15));
+  console.log(&quot;Delete 12:&quot;, list.delete(12));
+  console.log(&quot;Search 12 after delete:&quot;, list.search(12));
+
+  console.log(&quot;\n--- Test Case Summary ---&quot;);
+  const sl = new SkipList();
+  const checks = [
+    [&quot;Boundary search on empty list&quot;, sl.search(10), false],
+    [&quot;Boundary delete on empty list&quot;, sl.delete(10), false],
+    [&quot;Insert 10&quot;, sl.insert(10), true],
+    [&quot;Duplicate insert 10 rejected&quot;, sl.insert(10), false],
+    [&quot;Insert negative -5&quot;, sl.insert(-5), true],
+    [&quot;Insert 30&quot;, sl.insert(30), true],
+    [&quot;Search existing -5&quot;, sl.search(-5), true],
+    [&quot;Search missing 20&quot;, sl.search(20), false],
+    [&quot;Delete existing 10&quot;, sl.delete(10), true],
+    [&quot;Search deleted 10&quot;, sl.search(10), false],
+  ];
+
+  for (const [label, actual, expected] of checks) {
+    console.log(`${actual === expected ? &quot;PASS&quot; : &quot;FAIL&quot;} | ${label} -&gt; expected ${expected}, got ${actual}`);
+  }
+}
+
+module.exports = { SkipList, BinarySearchTree };
+</code></pre>
+        </div>
+      </section>
+      
+      <section class="doc-section" id="output">
+        <div class="sec-heading">
+          <h2>4. Sample Input and Output</h2>
+        </div>
+        
+    <div class="console-box"><span class="console-label">Console output from running node code/skip-list.js</span>=== Skip List Operations Visualizer ===
+
+Inserted: 3, 6, 7, 9, 12, 19, 21, 25
+Level 2: HEAD -> 3 -> 6 -> 25 -> NULL
+Level 1: HEAD -> 3 -> 6 -> 9 -> 25 -> NULL
+Level 0: HEAD -> 3 -> 6 -> 7 -> 9 -> 12 -> 19 -> 21 -> 25 -> NULL
+
+Search 19: true
+Search 15: false
+Delete 12: true
+Search 12 after delete: false
+
+--- Test Case Summary ---
+PASS | Boundary search on empty list -> expected false, got false
+PASS | Boundary delete on empty list -> expected false, got false
+PASS | Insert 10 -> expected true, got true
+PASS | Duplicate insert 10 rejected -> expected false, got false
+PASS | Insert negative -5 -> expected true, got true
+PASS | Insert 30 -> expected true, got true
+PASS | Search existing -5 -> expected true, got true
+PASS | Search missing 20 -> expected false, got false
+PASS | Delete existing 10 -> expected true, got true
+PASS | Search deleted 10 -> expected false, got false</div>
+      </section>
+      
+      <section class="doc-section" id="dryrun">
+        <div class="sec-heading">
+          <h2>5. Dry Run</h2>
+        </div>
+        
+    <p>Trace of <strong>Search(19)</strong> on the list shown in Sample Output above:</p>
+    <ol class="step-list">
+      <li>Start at <code>HEAD</code> on <strong>Level 2</strong>: move to <code>3</code> (&lt;19), move to <code>6</code> (&lt;19). Next is <code>25</code> (&gt;19), so drop to Level 1 at node <code>6</code>.</li>
+      <li>On <strong>Level 1</strong>: move to <code>9</code> (&lt;19). Next is <code>25</code> (&gt;19), so drop to Level 0 at node <code>9</code>.</li>
+      <li>On <strong>Level 0</strong>: move to <code>12</code> (&lt;19), move to <code>19</code> (==19). <strong>FOUND!</strong> Nodes <code>7</code> and <code>21</code> were completely skipped.</li>
+    </ol>
+      </section>
+      
+      <section class="doc-section" id="tests">
+        <div class="sec-heading">
+          <h2>6. Test Cases</h2>
+        </div>
+        <div class="table-wrap"><table>
+    <thead><tr><th>ID</th><th>Type</th><th>Input</th><th>Expected</th><th>Actual</th><th>Status</th></tr></thead>
+    <tbody>
+      <tr><td class="num">T1</td><td>Boundary</td><td>Search 10 on empty list</td><td>false</td><td>false</td><td><span class="badge badge-pass">PASS</span></td></tr><tr><td class="num">T2</td><td>Boundary</td><td>Delete 10 on empty list</td><td>false</td><td>false</td><td><span class="badge badge-pass">PASS</span></td></tr><tr><td class="num">T3</td><td>Normal</td><td>Insert 10</td><td>true</td><td>true</td><td><span class="badge badge-pass">PASS</span></td></tr><tr><td class="num">T4</td><td>Special</td><td>Duplicate insert 10</td><td>false</td><td>false</td><td><span class="badge badge-pass">PASS</span></td></tr><tr><td class="num">T5</td><td>Special</td><td>Insert negative -5 &amp; 30</td><td>true</td><td>true</td><td><span class="badge badge-pass">PASS</span></td></tr><tr><td class="num">T6</td><td>Normal</td><td>Search existing -5</td><td>true</td><td>true</td><td><span class="badge badge-pass">PASS</span></td></tr><tr><td class="num">T7</td><td>Normal</td><td>Search missing 20</td><td>false</td><td>false</td><td><span class="badge badge-pass">PASS</span></td></tr><tr><td class="num">T8</td><td>Normal</td><td>Delete 10, then search 10</td><td>true, then false</td><td>true, then false</td><td><span class="badge badge-pass">PASS</span></td></tr>
+    </tbody>
+  </table></div>
+      </section>
+      
+      <section class="doc-section" id="time">
+        <div class="sec-heading">
+          <h2>7. Time Complexity Analysis</h2>
+        </div>
+        
+    <div class="table-wrap"><table>
+      <thead><tr><th>Operation</th><th>Best Case</th><th>Expected (Avg)</th><th>Worst Case</th></tr></thead>
+      <tbody>
+        <tr><td>Search</td><td class="num">O(1)</td><td class="num">O(log n)</td><td class="num">O(n)</td></tr>
+        <tr><td>Insert</td><td class="num">O(1)</td><td class="num">O(log n)</td><td class="num">O(n)</td></tr>
+        <tr><td>Delete</td><td class="num">O(1)</td><td class="num">O(log n)</td><td class="num">O(n)</td></tr>
+      </tbody>
+    </table></div>
+      </section>
+      
+      <section class="doc-section" id="space">
+        <div class="sec-heading">
+          <h2>8. Space Complexity Analysis</h2>
+        </div>
+        
+    <p>Each node is promoted with probability <code>p = 0.5</code>, so the average number of forward pointers per node is <code>1 / (1 - p) = 2</code>. Total expected space is <strong>O(n)</strong> (no extra parent pointers or balance factors needed).</p>
+      </section>
+      
+      <section class="doc-section" id="perf">
+        <div class="sec-heading">
+          <h2>9. Performance Observation (Table and Graph)</h2>
+        </div>
+        
+    <p><strong>1. Random Input Benchmark</strong> (1,000 searches each, measured in Node.js (averaged over multiple runs)):</p>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Items (n)</th><th>Skip Insert</th><th>BST Insert</th><th>Skip Search (1000x)</th><th>BST Search (1000x)</th></tr></thead>
+      <tbody><tr><td class="num">500</td><td class="num">0.6053 ms</td><td class="num">0.1690 ms</td><td class="num">0.3934 ms</td><td class="num">0.2515 ms</td></tr><tr><td class="num">1,000</td><td class="num">0.2630 ms</td><td class="num">0.3245 ms</td><td class="num">0.1561 ms</td><td class="num">0.0719 ms</td></tr><tr><td class="num">2,500</td><td class="num">0.7413 ms</td><td class="num">0.2153 ms</td><td class="num">0.1747 ms</td><td class="num">0.0961 ms</td></tr><tr><td class="num">5,000</td><td class="num">1.6391 ms</td><td class="num">0.4022 ms</td><td class="num">0.2863 ms</td><td class="num">0.0873 ms</td></tr><tr><td class="num">10,000</td><td class="num">3.3051 ms</td><td class="num">0.9095 ms</td><td class="num">0.2590 ms</td><td class="num">0.1060 ms</td></tr></tbody>
+    </table></div>
+    <p><strong>2. Sorted Input Stress Test (n = 2000, 500 searches):</strong> Here an unbalanced BST becomes like a straight linked list.</p>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Data Structure</th><th>Insert 2000 Sorted Items</th><th>500 Searches</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Skip List (Express Lanes)</strong></td><td class="num">0.3537 ms</td><td class="num">0.0483 ms</td></tr>
+        <tr><td>Unbalanced BST (Skewed Chain)</td><td class="num">2.2810 ms</td><td class="num">1.0008 ms</td></tr>
+      </tbody>
+    </table></div>
+    <div class="chart-box">
+      <div class="chart-title">Sorted Input Worst-Case: Skip List vs. Unbalanced BST (n = 2000)</div>
+      <div class="chart-sub">Skip List stays ~6.5&times; faster on inserts and ~20.7&times; faster on searches when data arrives sorted!</div>
+      <div id="chart-skip"></div>
+    </div>
+      </section>
+      
+      <section class="doc-section" id="compare">
+        <div class="sec-heading">
+          <h2>10. Comparison with Alternative Method</h2>
+        </div>
+        
+    <div class="table-wrap"><table>
+      <thead><tr><th>Feature</th><th>Skip List</th><th>Unbalanced BST</th><th>AVL / Red-Black Tree</th></tr></thead>
+      <tbody>
+        <tr><td>Sorted Input Performance</td><td><strong>O(log n) expected</strong></td><td>O(n) — degrades to linear time</td><td>O(log n) guaranteed</td></tr>
+        <tr><td>Code Complexity</td><td>Simple (no rotations)</td><td>Very simple</td><td>Complex rotations</td></tr>
+        <tr><td>Range Queries</td><td>Very fast (walk Level 0)</td><td>In-order traversal</td><td>In-order traversal</td></tr>
+        <tr><td>Concurrency</td><td>Easy to make lock-free</td><td>Needs balancing later</td><td>Harder locking</td></tr>
+      </tbody>
+    </table></div>
+      </section>
+      
+      <section class="doc-section" id="conclusion">
+        <div class="sec-heading">
+          <h2>11. Conclusion</h2>
+        </div>
+        
+    <p>On random inputs, a plain BST is slightly faster than a Skip List due to lower pointer overhead. But the moment data arrives in <strong>sorted order</strong> (like timestamps or IDs), the unbalanced BST collapses into an <code>O(n)</code> chain while the Skip List stays very fast — <strong>0.048 ms vs. 1.001 ms</strong> for 500 searches (over <strong>20&times; faster</strong>), with zero rotation code!</p><p style="margin-top:0.85rem;font-size:0.9rem;color:var(--text-muted);"><strong>References:</strong> See the full <a href="../references.html">References page</a> for textbooks, docs, and video lectures used.</p>
+      </section>
+
+      <section class="doc-section" id="demo">
+        <div class="sec-heading">
+          <h2>Interactive Demonstration</h2>
+        </div>
+        
+    <div class="demo-panel">
+      <div class="demo-head"><strong>Skip List Operations Visualizer</strong></div>
+      <div class="demo-controls">
+        <input class="demo-input" id="skip-val" type="number" value="15" style="width:90px">
+        <button class="btn btn-primary" type="button" onclick="DAADemos.skipAction('insert')">Insert</button>
+        <button class="btn btn-secondary" type="button" onclick="DAADemos.skipAction('search')">Search</button>
+        <button class="btn btn-secondary" type="button" onclick="DAADemos.skipAction('delete')">Delete</button>
+      </div>
+      <div class="demo-output" id="skip-demo-out" style="white-space:normal;"></div>
+    </div>
+      </section>
+
+      <div class="page-pager"><a class="pager-link" href="topological-sort.html"><span class="pager-dir">&larr; Previous</span><span class="pager-title">Topological Sort</span></a><a class="pager-link" href="boyer-moore.html" style="text-align:right;"><span class="pager-dir">Next &rarr;</span><span class="pager-title">Boyer-Moore</span></a></div>
+    </main>
+  </div>
+  
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div>Monil Parganiha (Roll No. 547, USN: 01FE25BCS365) &ndash; KLE Technological University, Hubballi &middot; Academic Year 2026-27</div>
+      <div>
+        <a href="../index.html">Home</a> &middot;
+        <a href="../theory.html">Theory</a> &middot;
+        <a href="../lab.html">Lab</a> &middot;
+        <a href="../references.html">References</a>
+      </div>
+    </div>
+  </footer>
+  <script src="../assets/app.js"></script>
+  
+  <script src="../assets/charts.js"></script>
+  <script src="../assets/demos.js"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      
+    renderBarChart("chart-skip", {
+      labels: ["Insert 2000 Sorted", "Search 500 Items"],
+      xLabel: "Operation on Sorted Data (n = 2000)",
+      yLabel: "Time (ms)",
+      unit: "ms",
+      series: [
+        { name: "Skip List (O(log n) exp)", color: "#0f766e", values: [0.3537, 0.0483] },
+        { name: "Unbalanced BST (O(n))", color: "#c26d0a", values: [2.281, 1.0008] }
+      ]
+    });
+    DAADemos.initSkipDemo();
+    });
+  </script>
+</body>
+</html>

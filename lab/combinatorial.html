@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lab: Generating Combinatorial Objects - Monil Parganiha DAA Portfolio</title>
+  <meta name="description" content="DAA Self-Learning Portfolio by Monil Parganiha, Roll No. 547, USN 01FE25BCS365, Semester III, KLE Technological University, Hubballi." />
+  <link rel="stylesheet" href="../assets/styles.css" />
+</head>
+<body>
+  
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="../index.html">
+        Monil Parganiha
+        <span class="brand-sub">Roll No. 547 | KLE Tech &middot; DAA Portfolio</span>
+      </a>
+      <nav class="top-nav" aria-label="Main navigation">
+        <a href="../index.html" class="">Home</a>
+        <a href="../about.html" class="">About Me</a>
+        <a href="../theory.html" class="">Theory</a>
+        <a href="../lab.html" class="active">Lab</a>
+        <a href="../references.html" class="">References</a>
+      </nav>
+      <div class="header-actions">
+        <button class="icon-btn theme-btn" type="button" data-theme-toggle>Dark</button>
+        <button class="icon-btn menu-btn" type="button" data-menu-toggle aria-label="Toggle menu">Menu</button>
+      </div>
+    </div>
+  </header>
+  
+  <div class="doc-layout">
+    <aside class="doc-sidebar" aria-label="Lab navigation">
+      <div class="sidebar-title">Contents</div>
+      <ul class="toc-list">
+        <li><a href="#problem">1. Problem Definition</a></li>
+        <li><a href="#pseudocode">2. Algorithm / Pseudocode</a></li>
+        <li><a href="#code">3. Program Implementation</a></li>
+        <li><a href="#output">4. Sample Input &amp; Output</a></li>
+        <li><a href="#dryrun">5. Dry Run / Trace</a></li>
+        <li><a href="#tests">6. Test Cases</a></li>
+        <li><a href="#time">7. Time Complexity</a></li>
+        <li><a href="#space">8. Space Complexity</a></li>
+        <li><a href="#perf">9. Performance Observation</a></li>
+        <li><a href="#compare">10. Comparison</a></li>
+        <li><a href="#conclusion">11. Conclusion</a></li>
+        <li><a href="#demo">Interactive Demo</a></li>
+      </ul>
+      <hr class="sidebar-divider" />
+      <div class="sidebar-title">All Lab Topics</div>
+      <ul class="toc-list">
+        <li><a href="strassen.html" class="">1. Strassen's Matrix</a></li>
+          <li><a href="combinatorial.html" class="active">2. Combinatorial Objects</a></li>
+          <li><a href="topological-sort.html" class="">3. Topological Sort</a></li>
+          <li><a href="skip-list.html" class="">4. Skip List</a></li>
+          <li><a href="boyer-moore.html" class="">5. Boyer-Moore</a></li>
+          <li><a href="tsp.html" class="">6. TSP (Branch & Bound)</a></li>
+      </ul>
+    </aside>
+    <main class="doc-main">
+      <div class="breadcrumb">
+        <a href="../index.html">Home</a> <span>/</span>
+        <a href="../lab.html">Lab</a> <span>/</span>
+        <span>Combinatorial Objects</span>
+      </div>
+      <div class="page-header">
+        <div class="hero-kicker">Lab 2 of 6 &middot; Backtracking & Bitmask</div>
+        <h1>Generating Combinatorial Objects</h1>
+        <p>Generate all permutations, combinations, and subsets systematically and compare their growth rates.</p>
+        <div class="header-links">
+          <a href="../code/combinatorial.js" target="_blank" rel="noopener">Source file: combinatorial.js</a>
+          <a href="../theory/combinatorial.html">Corresponding Theory notes &rarr;</a>
+        </div>
+      </div>
+
+      
+      <section class="doc-section" id="problem">
+        <div class="sec-heading">
+          <h2>1. Problem Definition</h2>
+        </div>
+        
+    <p>Given a list of <strong>n</strong> distinct items (and an integer <strong>k</strong> for combinations), write programs to generate:</p>
+    <ul>
+      <li>All <strong>permutations</strong> (every possible order, total <code>n!</code>).</li>
+      <li>All <strong>combinations</strong> of size <code>k</code> (order does not matter, total <code>C(n, k)</code>).</li>
+      <li>All <strong>subsets</strong> (power set, total <code>2<sup>n</sup></code>) using both recursion and bitmasks.</li>
+    </ul>
+      </section>
+      
+      <section class="doc-section" id="pseudocode">
+        <div class="sec-heading">
+          <h2>2. Algorithm / Pseudocode</h2>
+        </div>
+        
+        <div class="code-card" id="lpseudo-1-card">
+          <div class="code-toolbar">
+            <span>Pseudocode</span>
+            <div class="code-actions">
+              <button class="code-btn" type="button" data-expand-card="lpseudo-1-card">Expand</button>
+              <button class="code-btn" type="button" data-copy-target="lpseudo-1">Copy</button>
+              
+            </div>
+          </div>
+          <pre><code id="lpseudo-1">PERMUTATIONS(arr, start):
+  if start == len(arr): save copy of arr; return
+  for i = start to len(arr) - 1:
+      swap(arr[start], arr[i])
+      PERMUTATIONS(arr, start + 1)
+      swap(arr[start], arr[i])
+
+COMBINATIONS(arr, k, start, curr):
+  if len(curr) == k: save copy of curr; return
+  for i = start to len(arr) - (k - len(curr)):
+      curr.push(arr[i])
+      COMBINATIONS(arr, k, i + 1, curr)
+      curr.pop()
+
+SUBSETS_BITMASK(arr):
+  for mask = 0 to (1 &lt;&lt; n) - 1:
+      pick all arr[i] where (mask &amp; (1 &lt;&lt; i)) != 0</code></pre>
+        </div>
+      </section>
+      
+      <section class="doc-section" id="code">
+        <div class="sec-heading">
+          <h2>3. Program Implementation</h2>
+        </div>
+        <p>Written in plain <strong>JavaScript (Node.js)</strong>. Run locally using <code>node code/combinatorial.js</code>.</p>
+        <div class="code-card" id="lcode-1-card">
+          <div class="code-toolbar">
+            <span>code/combinatorial.js</span>
+            <div class="code-actions">
+              <button class="code-btn" type="button" data-expand-card="lcode-1-card">Expand</button>
+              <button class="code-btn" type="button" data-copy-target="lcode-1">Copy</button>
+              <a class="code-btn" href="../code/combinatorial.js" target="_blank" rel="noopener">Open file</a>
+            </div>
+          </div>
+          <pre><code id="lcode-1">/**
+ * Algorithm : Generating Combinatorial Objects (Permutations, Combinations, Subsets)
+ * Student   : Monil Parganiha | Roll No.: 547 | USN: 01FE25BCS365
+ * Course    : Design and Analysis of Algorithms Lab (Semester III)
+ * Run       : node code/combinatorial.js
+ */
+
+// 1. Generate all permutations of an array using backtracking (swap method)
+// Total count for n distinct items = n!
+function generatePermutations(items) {
+  const arr = [...items];
+  const result = [];
+
+  function backtrack(start) {
+    // Base case: every position has been fixed
+    if (start === arr.length) {
+      result.push([...arr]);
+      return;
+    }
+
+    // Try placing each remaining element at index 'start'
+    for (let i = start; i &lt; arr.length; i++) {
+      [arr[start], arr[i]] = [arr[i], arr[start]]; // choose
+      backtrack(start + 1);                        // explore
+      [arr[start], arr[i]] = [arr[i], arr[start]]; // undo (backtrack)
+    }
+  }
+
+  backtrack(0);
+  return result;
+}
+
+// 2. Generate all combinations of size k from an array (order does NOT matter)
+// Total count = C(n, k) = n! / (k! * (n - k)!)
+function generateCombinations(items, k) {
+  const result = [];
+  const current = [];
+
+  if (k &lt; 0 || k &gt; items.length) return result;
+
+  function backtrack(start) {
+    // Base case: we picked k items
+    if (current.length === k) {
+      result.push([...current]);
+      return;
+    }
+
+    // Remaining spots needed helps prune useless branches
+    const needed = k - current.length;
+    for (let i = start; i &lt;= items.length - needed; i++) {
+      current.push(items[i]);   // choose
+      backtrack(i + 1);         // move forward only (no repeats)
+      current.pop();            // undo (backtrack)
+    }
+  }
+
+  backtrack(0);
+  return result;
+}
+
+// 3. Generate all subsets (Power Set) using include/exclude recursion
+// Total count = 2^n
+function generateSubsets(items) {
+  const result = [];
+  const current = [];
+
+  function backtrack(index) {
+    if (index === items.length) {
+      result.push([...current]);
+      return;
+    }
+
+    // Choice 1: skip items[index]
+    backtrack(index + 1);
+
+    // Choice 2: include items[index]
+    current.push(items[index]);
+    backtrack(index + 1);
+    current.pop();
+  }
+
+  backtrack(0);
+  return result;
+}
+
+// Alternative approach for subsets: Bitmask loop (no recursion stack)
+function generateSubsetsBitmask(items) {
+  const n = items.length;
+  const total = 1 &lt;&lt; n; // 2^n subsets
+  const result = [];
+
+  for (let mask = 0; mask &lt; total; mask++) {
+    const subset = [];
+    for (let i = 0; i &lt; n; i++) {
+      // Check if the i-th bit is 1
+      if ((mask &amp; (1 &lt;&lt; i)) !== 0) {
+        subset.push(items[i]);
+      }
+    }
+    result.push(subset);
+  }
+  return result;
+}
+
+if (require.main === module) {
+  console.log(&quot;=== Generating Combinatorial Objects Demo ===\n&quot;);
+
+  const items = [&quot;A&quot;, &quot;B&quot;, &quot;C&quot;];
+  const perms = generatePermutations(items);
+  const combs = generateCombinations(items, 2);
+  const subsets = generateSubsets(items);
+  const bitSubsets = generateSubsetsBitmask(items);
+
+  console.log(&quot;Input:&quot;, JSON.stringify(items));
+  console.log(`\nPermutations (${perms.length}):`, perms.map((p) =&gt; p.join(&quot;&quot;)).join(&quot;, &quot;));
+  console.log(`Combinations k=2 (${combs.length}):`, combs.map((c) =&gt; &quot;{&quot; + c.join(&quot;,&quot;) + &quot;}&quot;).join(&quot;, &quot;));
+  console.log(`Subsets Recursive (${subsets.length}):`, subsets.map((s) =&gt; &quot;{&quot; + s.join(&quot;,&quot;) + &quot;}&quot;).join(&quot;, &quot;));
+  console.log(`Subsets Bitmask   (${bitSubsets.length}):`, bitSubsets.map((s) =&gt; &quot;{&quot; + s.join(&quot;,&quot;) + &quot;}&quot;).join(&quot;, &quot;));
+
+  console.log(&quot;\n--- Test Case Summary ---&quot;);
+  const checks = [
+    [&quot;Normal n=3 permutations count&quot;, generatePermutations([&quot;A&quot;, &quot;B&quot;, &quot;C&quot;]).length, 6],
+    [&quot;Normal n=4, k=2 combinations count&quot;, generateCombinations([1, 2, 3, 4], 2).length, 6],
+    [&quot;Normal n=3 subsets count&quot;, generateSubsets([&quot;A&quot;, &quot;B&quot;, &quot;C&quot;]).length, 8],
+    [&quot;Boundary empty array permutations&quot;, generatePermutations([]).length, 1],
+    [&quot;Boundary k=0 combinations&quot;, generateCombinations([1, 2, 3], 0).length, 1],
+    [&quot;Boundary k&gt;n combinations&quot;, generateCombinations([1, 2], 5).length, 0],
+    [&quot;Special single item subsets&quot;, generateSubsets([&quot;X&quot;]).length, 2],
+  ];
+
+  for (const [label, actual, expected] of checks) {
+    console.log(`${actual === expected ? &quot;PASS&quot; : &quot;FAIL&quot;} | ${label} -&gt; expected ${expected}, got ${actual}`);
+  }
+}
+
+module.exports = {
+  generatePermutations,
+  generateCombinations,
+  generateSubsets,
+  generateSubsetsBitmask,
+};
+</code></pre>
+        </div>
+      </section>
+      
+      <section class="doc-section" id="output">
+        <div class="sec-heading">
+          <h2>4. Sample Input and Output</h2>
+        </div>
+        
+    <div class="console-box"><span class="console-label">Console output from running node code/combinatorial.js</span>=== Generating Combinatorial Objects Demo ===
+
+Input: ["A","B","C"]
+
+Permutations (6): ABC, ACB, BAC, BCA, CBA, CAB
+Combinations k=2 (3): {A,B}, {A,C}, {B,C}
+Subsets Recursive (8): {}, {C}, {B}, {B,C}, {A}, {A,C}, {A,B}, {A,B,C}
+Subsets Bitmask   (8): {}, {A}, {B}, {A,B}, {C}, {A,C}, {B,C}, {A,B,C}
+
+--- Test Case Summary ---
+PASS | Normal n=3 permutations count -> expected 6, got 6
+PASS | Normal n=4, k=2 combinations count -> expected 6, got 6
+PASS | Normal n=3 subsets count -> expected 8, got 8
+PASS | Boundary empty array permutations -> expected 1, got 1
+PASS | Boundary k=0 combinations -> expected 1, got 1
+PASS | Boundary k>n combinations -> expected 0, got 0
+PASS | Special single item subsets -> expected 2, got 2</div>
+      </section>
+      
+      <section class="doc-section" id="dryrun">
+        <div class="sec-heading">
+          <h2>5. Dry Run</h2>
+        </div>
+        
+    <p>Trace of <strong>Permutations</strong> on <code>[A, B, C]</code> using swapping:</p>
+    <ol class="step-list">
+      <li>Fix index 0 = <code>A</code>: recurse on <code>[B, C]</code> &rarr; outputs <strong>ABC</strong> and <strong>ACB</strong>.</li>
+      <li>Swap index 0 with 1 (fix <code>B</code>): recurse on <code>[A, C]</code> &rarr; outputs <strong>BAC</strong> and <strong>BCA</strong>. Swap back.</li>
+      <li>Swap index 0 with 2 (fix <code>C</code>): recurse on <code>[B, A]</code> &rarr; outputs <strong>CBA</strong> and <strong>CAB</strong>. Swap back.</li>
+      <li>Total generated = <strong>6 = 3!</strong> unique orders.</li>
+    </ol>
+      </section>
+      
+      <section class="doc-section" id="tests">
+        <div class="sec-heading">
+          <h2>6. Test Cases</h2>
+        </div>
+        <div class="table-wrap"><table>
+    <thead><tr><th>ID</th><th>Type</th><th>Input</th><th>Expected</th><th>Actual</th><th>Status</th></tr></thead>
+    <tbody>
+      <tr><td class="num">T1</td><td>Normal</td><td>Permutations of [A,B,C]</td><td>6 items</td><td>6 items</td><td><span class="badge badge-pass">PASS</span></td></tr><tr><td class="num">T2</td><td>Normal</td><td>Combinations of [1,2,3,4], k=2</td><td>6 items</td><td>6 items</td><td><span class="badge badge-pass">PASS</span></td></tr><tr><td class="num">T3</td><td>Normal</td><td>Subsets of [A,B,C]</td><td>8 items</td><td>8 items</td><td><span class="badge badge-pass">PASS</span></td></tr><tr><td class="num">T4</td><td>Boundary</td><td>Permutations of []</td><td>1 item ([[]])</td><td>1 item</td><td><span class="badge badge-pass">PASS</span></td></tr><tr><td class="num">T5</td><td>Boundary</td><td>Combinations of [1,2,3], k=0</td><td>1 item ([[]])</td><td>1 item</td><td><span class="badge badge-pass">PASS</span></td></tr><tr><td class="num">T6</td><td>Boundary</td><td>Combinations of [1,2], k=5 (k > n)</td><td>0 items</td><td>0 items</td><td><span class="badge badge-pass">PASS</span></td></tr><tr><td class="num">T7</td><td>Special</td><td>Subsets of [X]</td><td>2 items ({}, {X})</td><td>2 items</td><td><span class="badge badge-pass">PASS</span></td></tr>
+    </tbody>
+  </table></div>
+      </section>
+      
+      <section class="doc-section" id="time">
+        <div class="sec-heading">
+          <h2>7. Time Complexity Analysis</h2>
+        </div>
+        
+    <div class="table-wrap"><table>
+      <thead><tr><th>Algorithm</th><th>Time (Best = Avg = Worst)</th><th>Why?</th></tr></thead>
+      <tbody>
+        <tr><td>Permutations</td><td class="num">O(n &middot; n!)</td><td>Must generate and copy all <code>n!</code> orders of length <code>n</code>.</td></tr>
+        <tr><td>Combinations</td><td class="num">O(k &middot; C(n, k))</td><td>Generates <code>C(n, k)</code> subsets of size <code>k</code>.</td></tr>
+        <tr><td>Subsets (Recursive / Bitmask)</td><td class="num">O(n &middot; 2<sup>n</sup>)</td><td>Always generates all <code>2<sup>n</sup></code> subsets.</td></tr>
+      </tbody>
+    </table></div>
+      </section>
+      
+      <section class="doc-section" id="space">
+        <div class="sec-heading">
+          <h2>8. Space Complexity Analysis</h2>
+        </div>
+        
+    <ul>
+      <li><strong>Recursive Stack Space:</strong> <code>O(n)</code> for permutations and recursive subsets; <code>O(k)</code> for combinations.</li>
+      <li><strong>Bitmask Subsets Extra Space:</strong> Only <code>O(1)</code> loop variables (no recursion stack!).</li>
+      <li><strong>Output Storage:</strong> Storing all results takes <code>O(n &middot; n!)</code>, <code>O(k &middot; C(n, k))</code>, or <code>O(n &middot; 2<sup>n</sup>)</code>.</li>
+    </ul>
+      </section>
+      
+      <section class="doc-section" id="perf">
+        <div class="sec-heading">
+          <h2>9. Performance Observation (Table and Graph)</h2>
+        </div>
+        
+    <p>Measured in Node.js (averaged over multiple runs):</p>
+    <div class="table-wrap"><table>
+      <thead><tr><th>n</th><th>Permutations (n!)</th><th>Combinations (C(n, &lfloor;n/2&rfloor;))</th><th>Subsets Recursive (2<sup>n</sup>)</th><th>Subsets Bitmask</th></tr></thead>
+      <tbody><tr><td class="num">4</td><td class="num">24 (0.0228 ms)</td><td class="num">6 [k=2] (0.0043 ms)</td><td class="num">16 (0.0024 ms)</td><td class="num">0.0048 ms</td></tr><tr><td class="num">5</td><td class="num">120 (0.0971 ms)</td><td class="num">10 [k=2] (0.0021 ms)</td><td class="num">32 (0.0031 ms)</td><td class="num">0.0046 ms</td></tr><tr><td class="num">6</td><td class="num">720 (0.4468 ms)</td><td class="num">20 [k=3] (0.0036 ms)</td><td class="num">64 (0.0048 ms)</td><td class="num">0.0098 ms</td></tr><tr><td class="num">7</td><td class="num">5,040 (0.8414 ms)</td><td class="num">35 [k=3] (0.0059 ms)</td><td class="num">128 (0.0090 ms)</td><td class="num">0.0425 ms</td></tr><tr><td class="num">8</td><td class="num">40,320 (6.1084 ms)</td><td class="num">70 [k=4] (0.0203 ms)</td><td class="num">256 (0.0430 ms)</td><td class="num">0.0302 ms</td></tr><tr><td class="num">9</td><td class="num">362,880 (58.9764 ms)</td><td class="num">126 [k=4] (0.0684 ms)</td><td class="num">512 (0.0375 ms)</td><td class="num">0.0253 ms</td></tr></tbody>
+    </table></div>
+    <div class="chart-box">
+      <div class="chart-title">Growth Comparison: Permutations Time vs. Input Size (n)</div>
+      <div class="chart-sub">Permutations explode so fast at n=9 (58.98 ms) that subsets &amp; combinations sit almost flat near 0 ms!</div>
+      <div id="chart-comb"></div>
+    </div>
+      </section>
+      
+      <section class="doc-section" id="compare">
+        <div class="sec-heading">
+          <h2>10. Comparison with Alternative Method</h2>
+        </div>
+        
+    <div class="table-wrap"><table>
+      <thead><tr><th>Feature</th><th>Recursive Subsets</th><th>Iterative Bitmask Subsets</th></tr></thead>
+      <tbody>
+        <tr><td>Ease of Understanding</td><td>Very clear (include or skip)</td><td>Compact loop using bits</td></tr>
+        <tr><td>Recursion Stack Used</td><td>O(n)</td><td>None — O(1)</td></tr>
+        <tr><td>Max Practical Limit</td><td>Limited by output size (2<sup>n</sup>)</td><td>31 items safely in JS 32-bit bitwise ops</td></tr>
+      </tbody>
+    </table></div>
+      </section>
+      
+      <section class="doc-section" id="conclusion">
+        <div class="sec-heading">
+          <h2>11. Conclusion</h2>
+        </div>
+        
+    <p>All three algorithms accurately generate the exact mathematical counts (<code>n!</code>, <code>C(n, k)</code>, and <code>2<sup>n</sup></code>). The benchmark makes exponential and factorial growth clearly shows: at just <code>n = 9</code>, permutations jump to <strong>362,880 items (58.98 ms)</strong> while subsets are only <strong>512 items (0.04 ms)</strong>. For subsets, the bitmask approach avoids recursion stack overhead cleanly.</p><p style="margin-top:0.85rem;font-size:0.9rem;color:var(--text-muted);"><strong>References:</strong> See the full <a href="../references.html">References page</a> for textbooks, docs, and video lectures used.</p>
+      </section>
+
+      <section class="doc-section" id="demo">
+        <div class="sec-heading">
+          <h2>Interactive Demonstration</h2>
+        </div>
+        
+    <div class="demo-panel">
+      <div class="demo-head"><strong>Combinatorial Generator (up to 5 items)</strong><button class="btn btn-primary" type="button" onclick="DAADemos.runCombinatorial()">Generate</button></div>
+      <div class="demo-controls">
+        <label>Items: <input class="demo-input" id="comb-items" value="A,B,C" style="width:150px"></label>
+        <label>k: <input class="demo-input" id="comb-k" type="number" min="0" max="5" value="2" style="width:65px"></label>
+      </div>
+      <div class="demo-output" id="comb-demo-out"></div>
+    </div>
+      </section>
+
+      <div class="page-pager"><a class="pager-link" href="strassen.html"><span class="pager-dir">&larr; Previous</span><span class="pager-title">Strassen's Matrix</span></a><a class="pager-link" href="topological-sort.html" style="text-align:right;"><span class="pager-dir">Next &rarr;</span><span class="pager-title">Topological Sort</span></a></div>
+    </main>
+  </div>
+  
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div>Monil Parganiha (Roll No. 547, USN: 01FE25BCS365) &ndash; KLE Technological University, Hubballi &middot; Academic Year 2026-27</div>
+      <div>
+        <a href="../index.html">Home</a> &middot;
+        <a href="../theory.html">Theory</a> &middot;
+        <a href="../lab.html">Lab</a> &middot;
+        <a href="../references.html">References</a>
+      </div>
+    </div>
+  </footer>
+  <script src="../assets/app.js"></script>
+  
+  <script src="../assets/charts.js"></script>
+  <script src="../assets/demos.js"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      
+    renderLineChart("chart-comb", {
+      labels: ["n=4","n=5","n=6","n=7","n=8","n=9"],
+      xLabel: "Number of Items (n)",
+      yLabel: "Time (ms)",
+      unit: "ms",
+      series: [
+        { name: "Permutations O(n!)", color: "#c26d0a", values: [0.0228,0.0971,0.4468,0.8414,6.1084,58.9764] },
+        { name: "Subsets Recursive O(2^n)", color: "#0f766e", values: [0.0024,0.0031,0.0048,0.009,0.043,0.0375] },
+        { name: "Subsets Bitmask O(2^n)", color: "#2563eb", values: [0.0048,0.0046,0.0098,0.0425,0.0302,0.0253] }
+      ]
+    });
+    DAADemos.runCombinatorial();
+    });
+  </script>
+</body>
+</html>

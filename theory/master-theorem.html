@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Theory: Master Theorem - Monil Parganiha DAA Portfolio</title>
+  <meta name="description" content="DAA Self-Learning Portfolio by Monil Parganiha, Roll No. 547, USN 01FE25BCS365, Semester III, KLE Technological University, Hubballi." />
+  <link rel="stylesheet" href="../assets/styles.css" />
+</head>
+<body>
+  
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="../index.html">
+        Monil Parganiha
+        <span class="brand-sub">Roll No. 547 | KLE Tech &middot; DAA Portfolio</span>
+      </a>
+      <nav class="top-nav" aria-label="Main navigation">
+        <a href="../index.html" class="">Home</a>
+        <a href="../about.html" class="">About Me</a>
+        <a href="../theory.html" class="active">Theory</a>
+        <a href="../lab.html" class="">Lab</a>
+        <a href="../references.html" class="">References</a>
+      </nav>
+      <div class="header-actions">
+        <button class="icon-btn theme-btn" type="button" data-theme-toggle>Dark</button>
+        <button class="icon-btn menu-btn" type="button" data-menu-toggle aria-label="Toggle menu">Menu</button>
+      </div>
+    </div>
+  </header>
+  
+  <div class="doc-layout">
+    <aside class="doc-sidebar" aria-label="Theory navigation">
+      <div class="sidebar-title">On This Page</div>
+      <ul class="toc-list">
+        <li><a href="#intro">1. Introduction</a></li>
+        <li><a href="#desc">2. Concept and Working</a></li>
+        <li><a href="#examples">3. Worked Examples (3)</a></li>
+        <li><a href="#pseudo">4. Algorithm / Pseudocode</a></li>
+        <li><a href="#complexity">5. Time &amp; Space Complexity</a></li>
+        <li><a href="#apps">6. Practical Applications</a></li>
+        <li><a href="#refs">7. References</a></li>
+      </ul>
+      <hr class="sidebar-divider" />
+      <div class="sidebar-title">All Theory Topics</div>
+      <ul class="toc-list">
+        <li><a href="master-theorem.html" class="active">1. Master Theorem</a></li>
+          <li><a href="strassen.html" class="">2. Strassen's Matrix</a></li>
+          <li><a href="combinatorial.html" class="">3. Combinatorial Objects</a></li>
+          <li><a href="topological-sort.html" class="">4. Topological Sort</a></li>
+          <li><a href="skip-lists.html" class="">5. Skip Lists</a></li>
+          <li><a href="boyer-moore.html" class="">6. Boyer-Moore</a></li>
+          <li><a href="tsp.html" class="">7. TSP (Branch & Bound)</a></li>
+      </ul>
+    </aside>
+    <main class="doc-main">
+      <div class="breadcrumb">
+        <a href="../index.html">Home</a> <span>/</span>
+        <a href="../theory.html">Theory</a> <span>/</span>
+        <span>Master Theorem</span>
+      </div>
+      <div class="page-header">
+        <div class="hero-kicker">Theory Topic 1 of 7 &middot; Recurrence Analysis</div>
+        <h1>Master Theorem</h1>
+        <p>A direct method to determine the running time of divide-and-conquer algorithms.</p>
+        
+      </div>
+
+      
+      <section class="doc-section" id="intro">
+        <div class="sec-heading">
+          <h2>1. Introduction</h2>
+        </div>
+        
+      <p>Many divide-and-conquer algorithms split a big problem into smaller copies of the same problem.
+      To find how fast such an algorithm runs, we write a formula called a <strong>recurrence relation</strong>.</p>
+      <div class="math-box">T(n) = a &middot; T(n / b) + f(n)</div>
+      <p>The <strong>Master Theorem</strong> gives us the answer in Big-&Theta; notation directly, without expanding a big recursion tree every time.</p>
+      </section>
+      
+      <section class="doc-section" id="desc">
+        <div class="sec-heading">
+          <h2>2. Concept and Working</h2>
+        </div>
+        
+      <p>Here is what each letter means in simple terms:</p>
+      <ul>
+        <li><strong>n</strong> = size of the input problem.</li>
+        <li><strong>a</strong> = number of smaller sub-problems created at each step (<code>a &ge; 1</code>).</li>
+        <li><strong>b</strong> = how much smaller each sub-problem gets (<code>b &gt; 1</code>). So each piece has size <code>n / b</code>.</li>
+        <li><strong>f(n)</strong> = extra work done outside recursion (splitting the input and joining the answers).</li>
+      </ul>
+      <div class="note-box">
+        <strong>Key idea:</strong> Compare the recursion cost <code>n<sup>log<sub>b</sub>a</sup></code> with the extra work <code>f(n)</code>. Whichever side grows faster decides the total time!
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Case</th><th>Condition (Compare f(n) vs n<sup>log<sub>b</sub>a</sup>)</th><th>Final Time T(n)</th><th>Simple Meaning</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Case 1</strong></td><td><code>f(n)</code> is polynomially <em>smaller</em> than <code>n<sup>log<sub>b</sub>a</sup></code></td><td class="num">&Theta;(n<sup>log<sub>b</sub>a</sup>)</td><td>Bottom recursion leaves do most of the work.</td></tr>
+            <tr><td><strong>Case 2</strong></td><td><code>f(n) = &Theta;(n<sup>log<sub>b</sub>a</sup> &middot; log<sup>k</sup> n)</code>, k &ge; 0</td><td class="num">&Theta;(n<sup>log<sub>b</sub>a</sup> &middot; log<sup>k+1</sup> n)</td><td>Every level does equal work; multiply by log n.</td></tr>
+            <tr><td><strong>Case 3</strong></td><td><code>f(n)</code> is polynomially <em>bigger</em> than <code>n<sup>log<sub>b</sub>a</sup></code> (plus regularity)</td><td class="num">&Theta;(f(n))</td><td>Top split/combine work dominates everything.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p><strong>When does Master Theorem NOT apply?</strong> It cannot be used if <code>a &lt; 1</code>, <code>b &le; 1</code>, if <code>f(n)</code> is negative, or if there is a non-polynomial gap between <code>f(n)</code> and <code>n<sup>log<sub>b</sub>a</sup></code> (like <code>n<sup>2</sup> / log n</code>).</p>
+      </section>
+      
+      <section class="doc-section" id="examples">
+        <div class="sec-heading">
+          <h2>3. Solved Examples</h2>
+        </div>
+        
+      <ol class="step-list">
+        <li><strong>Example 1 &mdash; Merge Sort:</strong> <code>T(n) = 2T(n/2) + n</code><br>
+          Here <code>a = 2, b = 2, f(n) = n</code>. Compute <code>n<sup>log<sub>2</sub>2</sup> = n<sup>1</sup> = n</code>.<br>
+          Compare: <code>f(n) = n</code> equals <code>n<sup>1</sup></code> &rarr; <strong>Case 2</strong> (with k = 0).<br>
+          <strong>Answer:</strong> <code>T(n) = &Theta;(n log n)</code>.</li>
+        <li><strong>Example 2 &mdash; Binary Search:</strong> <code>T(n) = T(n/2) + 1</code><br>
+          Here <code>a = 1, b = 2, f(n) = 1</code>. Compute <code>n<sup>log<sub>2</sub>1</sup> = n<sup>0</sup> = 1</code>.<br>
+          Compare: <code>f(n) = 1</code> equals <code>n<sup>0</sup></code> &rarr; <strong>Case 2</strong> (with k = 0).<br>
+          <strong>Answer:</strong> <code>T(n) = &Theta;(log n)</code>.</li>
+        <li><strong>Example 3 &mdash; Strassen's Matrix Multiplication:</strong> <code>T(n) = 7T(n/2) + n<sup>2</sup></code><br>
+          Here <code>a = 7, b = 2, f(n) = n<sup>2</sup></code>. Compute <code>n<sup>log<sub>2</sub>7</sup> &approx; n<sup>2.807</sup></code>.<br>
+          Compare: <code>f(n) = n<sup>2</sup></code> is smaller than <code>n<sup>2.807</sup></code> &rarr; <strong>Case 1</strong>.<br>
+          <strong>Answer:</strong> <code>T(n) = &Theta;(n<sup>2.807</sup>)</code>.</li>
+      </ol>
+      </section>
+      
+      <section class="doc-section" id="pseudo">
+        <div class="sec-heading">
+          <h2>4. Algorithm / Pseudocode</h2>
+        </div>
+        
+        <div class="code-card" id="tpseudo-0-card">
+          <div class="code-toolbar">
+            <span>Pseudocode</span>
+            <div class="code-actions">
+              <button class="code-btn" type="button" data-expand-card="tpseudo-0-card">Expand</button>
+              <button class="code-btn" type="button" data-copy-target="tpseudo-0">Copy</button>
+              
+            </div>
+          </div>
+          <pre><code id="tpseudo-0">MASTER_THEOREM(a, b, f(n)):
+  if a &lt; 1 or b &lt;= 1:
+      return &quot;Master Theorem does not apply&quot;
+
+  p = log_b(a)
+  leafCost = n^p
+
+  if f(n) is O(n^(p - e)) for some e &gt; 0:
+      return Theta(n^p)                       // Case 1
+
+  else if f(n) is Theta(n^p * (log n)^k) for k &gt;= 0:
+      return Theta(n^p * (log n)^(k + 1))     // Case 2
+
+  else if f(n) is Omega(n^(p + e)) for some e &gt; 0
+          AND a * f(n/b) &lt;= c * f(n) for some c &lt; 1:
+      return Theta(f(n))                      // Case 3
+
+  else:
+      return &quot;Gap case - use recursion tree or substitution&quot;</code></pre>
+        </div>
+      </section>
+      
+      <section class="doc-section" id="complexity">
+        <div class="sec-heading">
+          <h2>5. Time &amp; Space Complexity Analysis</h2>
+        </div>
+        
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Algorithm</th><th>Recurrence</th><th>Master Case</th><th>Result</th></tr></thead>
+          <tbody>
+            <tr><td>Binary Search</td><td class="num">T(n) = T(n/2) + 1</td><td>Case 2</td><td class="num">&Theta;(log n)</td></tr>
+            <tr><td>Merge Sort</td><td class="num">T(n) = 2T(n/2) + n</td><td>Case 2</td><td class="num">&Theta;(n log n)</td></tr>
+            <tr><td>Karatsuba Multiplication</td><td class="num">T(n) = 3T(n/2) + n</td><td>Case 1</td><td class="num">&Theta;(n<sup>1.585</sup>)</td></tr>
+            <tr><td>Strassen's Matrix Mult</td><td class="num">T(n) = 7T(n/2) + n<sup>2</sup></td><td>Case 1</td><td class="num">&Theta;(n<sup>2.807</sup>)</td></tr>
+            <tr><td>Top-Heavy Example</td><td class="num">T(n) = 2T(n/2) + n<sup>2</sup></td><td>Case 3</td><td class="num">&Theta;(n<sup>2</sup>)</td></tr>
+          </tbody>
+        </table>
+      </div>
+      </section>
+      
+      <section class="doc-section" id="apps">
+        <div class="sec-heading">
+          <h2>6. Practical Applications</h2>
+        </div>
+        
+      <ul>
+        <li>Quickly comparing two recursive designs before writing code.</li>
+        <li>Proving why Binary Search beats Linear Search for sorted arrays.</li>
+        <li>Analyzing Merge Sort, Quick Sort (balanced), Karatsuba, and Strassen's algorithm.</li>
+        <li>Teaching and exam problem-solving in algorithm design courses.</li>
+      </ul>
+      </section>
+      
+      <section class="doc-section" id="refs">
+        <div class="sec-heading">
+          <h2>7. References</h2>
+        </div>
+        
+      <ul>
+        <li>Cormen et al. (CLRS), <em>Introduction to Algorithms</em>, Chapter 4 (Divide-and-Conquer &amp; Master Theorem).</li>
+        <li>Abdul Bari &mdash; <em>Master Theorem for Dividing Functions</em> (YouTube).</li>
+      </ul>
+      </section>
+
+      <div class="page-pager"><span></span><a class="pager-link" href="strassen.html" style="text-align:right;"><span class="pager-dir">Next &rarr;</span><span class="pager-title">Strassen's Matrix</span></a></div>
+    </main>
+  </div>
+  
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div>Monil Parganiha (Roll No. 547, USN: 01FE25BCS365) &ndash; KLE Technological University, Hubballi &middot; Academic Year 2026-27</div>
+      <div>
+        <a href="../index.html">Home</a> &middot;
+        <a href="../theory.html">Theory</a> &middot;
+        <a href="../lab.html">Lab</a> &middot;
+        <a href="../references.html">References</a>
+      </div>
+    </div>
+  </footer>
+  <script src="../assets/app.js"></script>
+  
+</body>
+</html>

@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Theory: Generating Combinatorial Objects - Monil Parganiha DAA Portfolio</title>
+  <meta name="description" content="DAA Self-Learning Portfolio by Monil Parganiha, Roll No. 547, USN 01FE25BCS365, Semester III, KLE Technological University, Hubballi." />
+  <link rel="stylesheet" href="../assets/styles.css" />
+</head>
+<body>
+  
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="../index.html">
+        Monil Parganiha
+        <span class="brand-sub">Roll No. 547 | KLE Tech &middot; DAA Portfolio</span>
+      </a>
+      <nav class="top-nav" aria-label="Main navigation">
+        <a href="../index.html" class="">Home</a>
+        <a href="../about.html" class="">About Me</a>
+        <a href="../theory.html" class="active">Theory</a>
+        <a href="../lab.html" class="">Lab</a>
+        <a href="../references.html" class="">References</a>
+      </nav>
+      <div class="header-actions">
+        <button class="icon-btn theme-btn" type="button" data-theme-toggle>Dark</button>
+        <button class="icon-btn menu-btn" type="button" data-menu-toggle aria-label="Toggle menu">Menu</button>
+      </div>
+    </div>
+  </header>
+  
+  <div class="doc-layout">
+    <aside class="doc-sidebar" aria-label="Theory navigation">
+      <div class="sidebar-title">On This Page</div>
+      <ul class="toc-list">
+        <li><a href="#intro">1. Introduction</a></li>
+        <li><a href="#desc">2. Concept and Working</a></li>
+        <li><a href="#examples">3. Worked Examples (3)</a></li>
+        <li><a href="#pseudo">4. Algorithm / Pseudocode</a></li>
+        <li><a href="#complexity">5. Time &amp; Space Complexity</a></li>
+        <li><a href="#apps">6. Practical Applications</a></li>
+        <li><a href="#refs">7. References</a></li>
+      </ul>
+      <hr class="sidebar-divider" />
+      <div class="sidebar-title">All Theory Topics</div>
+      <ul class="toc-list">
+        <li><a href="master-theorem.html" class="">1. Master Theorem</a></li>
+          <li><a href="strassen.html" class="">2. Strassen's Matrix</a></li>
+          <li><a href="combinatorial.html" class="active">3. Combinatorial Objects</a></li>
+          <li><a href="topological-sort.html" class="">4. Topological Sort</a></li>
+          <li><a href="skip-lists.html" class="">5. Skip Lists</a></li>
+          <li><a href="boyer-moore.html" class="">6. Boyer-Moore</a></li>
+          <li><a href="tsp.html" class="">7. TSP (Branch & Bound)</a></li>
+      </ul>
+    </aside>
+    <main class="doc-main">
+      <div class="breadcrumb">
+        <a href="../index.html">Home</a> <span>/</span>
+        <a href="../theory.html">Theory</a> <span>/</span>
+        <span>Combinatorial Objects</span>
+      </div>
+      <div class="page-header">
+        <div class="hero-kicker">Theory Topic 3 of 7 &middot; Decrease & Conquer</div>
+        <h1>Generating Combinatorial Objects</h1>
+        <p>Simple step-by-step rules to list all permutations, combinations, and subsets.</p>
+        <div class="header-links"><a href="../lab/combinatorial.html">Open corresponding Lab implementation &rarr;</a></div>
+      </div>
+
+      
+      <section class="doc-section" id="intro">
+        <div class="sec-heading">
+          <h2>1. Introduction</h2>
+        </div>
+        
+      <p>Many real-world problems ask us to list all possible choices from a small group of items:
+      all seating orders, all teams of 3 students, or all possible shopping baskets.</p>
+      <p>These are called <strong>combinatorial objects</strong>. We study three main types:</p>
+      <ul>
+        <li><strong>Permutations:</strong> All possible <em>orders</em> of items (order matters).</li>
+        <li><strong>Combinations:</strong> All ways to pick <em>k</em> items (order does NOT matter).</li>
+        <li><strong>Subsets (Power Set):</strong> Every possible group from empty <code>{}</code> to full set.</li>
+      </ul>
+      </section>
+      
+      <section class="doc-section" id="desc">
+        <div class="sec-heading">
+          <h2>2. Concept and Working</h2>
+        </div>
+        
+      <p>We can build all three using <strong>backtracking</strong> (choose &rarr; explore &rarr; undo):</p>
+      <ul>
+        <li><strong>Permutations (n! total):</strong> Pick which item goes in slot 0, then slot 1, and so on. Swap items in place and swap back when returning.</li>
+        <li><strong>Combinations (C(n, k) total):</strong> Either pick the current item and move forward, or skip it. Only move forward so <code>{A, B}</code> and <code>{B, A}</code> are not counted twice.</li>
+        <li><strong>Subsets (2<sup>n</sup> total):</strong> Every item has only 2 choices: <em>skip it (0)</em> or <em>include it (1)</em>. This matches binary numbers from <code>0</code> to <code>2<sup>n</sup> &minus; 1</code>!</li>
+      </ul>
+      <div class="note-box">
+        <strong>Keep in mind:</strong> These outputs grow <em>very</em> fast! For <code>n = 20</code>, there are over 1 million subsets and over 2 quintillion permutations.
+      </div>
+      </section>
+      
+      <section class="doc-section" id="examples">
+        <div class="sec-heading">
+          <h2>3. Solved Examples</h2>
+        </div>
+        
+      <ol class="step-list">
+        <li><strong>Example 1 &mdash; Permutations of [A, B, C]:</strong> <code>n = 3</code>, so <code>3! = 6</code> orders:<br>
+          <code>ABC, ACB, BAC, BCA, CBA, CAB</code>.</li>
+        <li><strong>Example 2 &mdash; Combinations of [A, B, C, D] with k = 2:</strong> <code>C(4,2) = 4! / (2!&times;2!) = 6</code> pairs:<br>
+          <code>{A,B}, {A,C}, {A,D}, {B,C}, {B,D}, {C,D}</code>.</li>
+        <li><strong>Example 3 &mdash; Subsets of [A, B, C] using Bitmask:</strong> <code>2<sup>3</sup> = 8</code> binary patterns from <code>000</code> to <code>111</code>:<br>
+          <code>000={}, 001={A}, 010={B}, 011={A,B}, 100={C}, 101={A,C}, 110={B,C}, 111={A,B,C}</code>.</li>
+      </ol>
+      </section>
+      
+      <section class="doc-section" id="pseudo">
+        <div class="sec-heading">
+          <h2>4. Algorithm / Pseudocode</h2>
+        </div>
+        
+        <div class="code-card" id="tpseudo-2-card">
+          <div class="code-toolbar">
+            <span>Pseudocode</span>
+            <div class="code-actions">
+              <button class="code-btn" type="button" data-expand-card="tpseudo-2-card">Expand</button>
+              <button class="code-btn" type="button" data-copy-target="tpseudo-2">Copy</button>
+              
+            </div>
+          </div>
+          <pre><code id="tpseudo-2">PERMUTE(arr, start):
+  if start == length(arr):
+      print arr
+      return
+  for i = start to length(arr) - 1:
+      swap(arr[start], arr[i])
+      PERMUTE(arr, start + 1)
+      swap(arr[start], arr[i])     // undo
+
+COMBINE(arr, k, start, current):
+  if length(current) == k:
+      print current
+      return
+  for i = start to length(arr) - (k - length(current)):
+      current.push(arr[i])
+      COMBINE(arr, k, i + 1, current)
+      current.pop()                // undo
+
+SUBSETS_BITMASK(arr):
+  for mask = 0 to 2^n - 1:
+      subset = all arr[i] where bit i of mask is 1
+      print subset</code></pre>
+        </div>
+      </section>
+      
+      <section class="doc-section" id="complexity">
+        <div class="sec-heading">
+          <h2>5. Time &amp; Space Complexity Analysis</h2>
+        </div>
+        
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Object</th><th>Total Count</th><th>Time Complexity</th><th>Auxiliary Stack Space</th></tr></thead>
+          <tbody>
+            <tr><td>Permutations</td><td class="num">n!</td><td class="num">O(n &middot; n!)</td><td class="num">O(n)</td></tr>
+            <tr><td>Combinations (k of n)</td><td class="num">C(n, k)</td><td class="num">O(k &middot; C(n, k))</td><td class="num">O(k)</td></tr>
+            <tr><td>Subsets (Recursive)</td><td class="num">2<sup>n</sup></td><td class="num">O(n &middot; 2<sup>n</sup>)</td><td class="num">O(n)</td></tr>
+            <tr><td>Subsets (Bitmask)</td><td class="num">2<sup>n</sup></td><td class="num">O(n &middot; 2<sup>n</sup>)</td><td class="num">O(1) extra</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>Notice the extra factor of <code>n</code> or <code>k</code> is the time needed to copy/print each generated result.</p>
+      </section>
+      
+      <section class="doc-section" id="apps">
+        <div class="sec-heading">
+          <h2>6. Practical Applications</h2>
+        </div>
+        
+      <ul>
+        <li>Software testing: trying all combinations of input flags or settings.</li>
+        <li>Password and security analysis (understanding brute-force search spaces).</li>
+        <li>Solving knapsack, subset-sum, and exact TSP on small inputs.</li>
+        <li>Scheduling, sports fixture generation, and team selection tools.</li>
+      </ul>
+      </section>
+      
+      <section class="doc-section" id="refs">
+        <div class="sec-heading">
+          <h2>7. References</h2>
+        </div>
+        
+      <ul>
+        <li>Anany Levitin, <em>Design and Analysis of Algorithms</em>, Section 4.3 (Algorithms for Generating Combinatorial Objects).</li>
+      </ul>
+      </section>
+
+      <div class="page-pager"><a class="pager-link" href="strassen.html"><span class="pager-dir">&larr; Previous</span><span class="pager-title">Strassen's Matrix</span></a><a class="pager-link" href="topological-sort.html" style="text-align:right;"><span class="pager-dir">Next &rarr;</span><span class="pager-title">Topological Sort</span></a></div>
+    </main>
+  </div>
+  
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div>Monil Parganiha (Roll No. 547, USN: 01FE25BCS365) &ndash; KLE Technological University, Hubballi &middot; Academic Year 2026-27</div>
+      <div>
+        <a href="../index.html">Home</a> &middot;
+        <a href="../theory.html">Theory</a> &middot;
+        <a href="../lab.html">Lab</a> &middot;
+        <a href="../references.html">References</a>
+      </div>
+    </div>
+  </footer>
+  <script src="../assets/app.js"></script>
+  
+</body>
+</html>

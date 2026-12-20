@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lab Implementations - Monil Parganiha DAA Portfolio</title>
+  <meta name="description" content="DAA Self-Learning Portfolio by Monil Parganiha, Roll No. 547, USN 01FE25BCS365, Semester III, KLE Technological University, Hubballi." />
+  <link rel="stylesheet" href="assets/styles.css" />
+</head>
+<body>
+  
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="index.html">
+        Monil Parganiha
+        <span class="brand-sub">Roll No. 547 | KLE Tech &middot; DAA Portfolio</span>
+      </a>
+      <nav class="top-nav" aria-label="Main navigation">
+        <a href="index.html" class="">Home</a>
+        <a href="about.html" class="">About Me</a>
+        <a href="theory.html" class="">Theory</a>
+        <a href="lab.html" class="active">Lab</a>
+        <a href="references.html" class="">References</a>
+      </nav>
+      <div class="header-actions">
+        <button class="icon-btn theme-btn" type="button" data-theme-toggle>Dark</button>
+        <button class="icon-btn menu-btn" type="button" data-menu-toggle aria-label="Toggle menu">Menu</button>
+      </div>
+    </div>
+  </header>
+  
+<main class="container">
+  <div class="page-header">
+    <h1>Lab Implementations</h1>
+    <p>
+      All 6 Lab topics required by the self-learning guidelines. Each page follows the 11-section
+      format in sequence, with runnable code, verified outputs, test cases, timing graphs, and comparisons.
+    </p>
+  </div>
+
+  <div class="cards-grid">
+    
+    <a class="topic-card" href="lab/strassen.html">
+      <div class="card-top">
+        <span class="topic-num">Lab 1</span>
+        <span class="badge">vs. Conventional</span>
+      </div>
+      <h3>Strassen's Matrix Multiplication</h3>
+      <p>Implementation, sample output, trace, test cases, benchmark graph, and comparison.</p>
+      <span class="card-link-hint">Open Lab report &rarr;</span>
+    </a>
+    <a class="topic-card" href="lab/combinatorial.html">
+      <div class="card-top">
+        <span class="topic-num">Lab 2</span>
+        <span class="badge">3 Algorithms</span>
+      </div>
+      <h3>Generating Combinatorial Objects</h3>
+      <p>Permutations, combinations, and subsets using recursive and bitmask approaches.</p>
+      <span class="card-link-hint">Open Lab report &rarr;</span>
+    </a>
+    <a class="topic-card" href="lab/topological-sort.html">
+      <div class="card-top">
+        <span class="topic-num">Lab 3</span>
+        <span class="badge">vs. Kahn's BFS</span>
+      </div>
+      <h3>Topological Sorting using DFS</h3>
+      <p>DAG ordering with cycle detection, execution trace, benchmarks, and comparison.</p>
+      <span class="card-link-hint">Open Lab report &rarr;</span>
+    </a>
+    <a class="topic-card" href="lab/skip-list.html">
+      <div class="card-top">
+        <span class="topic-num">Lab 4</span>
+        <span class="badge">vs. Unbalanced BST</span>
+      </div>
+      <h3>Skip Lists</h3>
+      <p>Insert, search, and delete evaluated on both random and sorted datasets.</p>
+      <span class="card-link-hint">Open Lab report &rarr;</span>
+    </a>
+    <a class="topic-card" href="lab/boyer-moore.html">
+      <div class="card-top">
+        <span class="topic-num">Lab 5</span>
+        <span class="badge">vs. Brute Force</span>
+      </div>
+      <h3>Boyer-Moore Pattern Matching</h3>
+      <p>Bad-character and good-suffix heuristics compared with brute-force search.</p>
+      <span class="card-link-hint">Open Lab report &rarr;</span>
+    </a>
+    <a class="topic-card" href="lab/tsp.html">
+      <div class="card-top">
+        <span class="topic-num">Lab 6</span>
+        <span class="badge">vs. Brute Force</span>
+      </div>
+      <h3>Traveling Salesperson Problem</h3>
+      <p>Branch-and-bound lower-bound pruning compared with brute-force search on small graphs.</p>
+      <span class="card-link-hint">Open Lab report &rarr;</span>
+    </a>
+  </div>
+
+  <section class="doc-section" style="margin-top:1.6rem;">
+    <div class="sec-heading"><h2>Summary of Experimental Observations</h2></div>
+    <p>The table below highlights the main findings obtained from running each program in Node.js:</p>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>Lab Topic</th><th>Primary Method</th><th>Comparison Method</th><th>Key Observation</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><a href="lab/strassen.html">Matrix Mult (256&times;256)</a></td><td class="num">49.55 ms (Strassen)</td><td class="num">41.87 ms (Conventional)</td><td>The conventional loop remains faster at 256&times;256 due to lower allocation overhead.</td></tr>
+          <tr><td><a href="lab/combinatorial.html">Combinatorial (n=9)</a></td><td class="num">362,880 perms (58.98 ms)</td><td class="num">512 subsets (0.04 ms)</td><td>Factorial growth increases far more rapidly than exponential growth.</td></tr>
+          <tr><td><a href="lab/topological-sort.html">Topo Sort (V=4000)</a></td><td class="num">0.30 ms (DFS)</td><td class="num">0.43 ms (Kahn's BFS)</td><td>Both methods scale linearly in O(V + E) time.</td></tr>
+          <tr><td><a href="lab/skip-list.html">Skip List (2000 sorted)</a></td><td class="num">0.05 ms search</td><td class="num">1.00 ms search (BST)</td><td>Skip Lists remain efficient when inputs arrive in sorted order.</td></tr>
+          <tr><td><a href="lab/boyer-moore.html">String Search (n=100,000)</a></td><td class="num">13,657 checks</td><td class="num">103,952 checks</td><td>Boyer-Moore requires approximately 7.6&times; fewer character comparisons.</td></tr>
+          <tr><td><a href="lab/tsp.html">TSP (9 cities)</a></td><td class="num">225 nodes (0.49 ms)</td><td class="num">40,320 tours (2.32 ms)</td><td>Lower-bound pruning eliminates most non-promising branches.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+</main>
+  
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div>Monil Parganiha (Roll No. 547, USN: 01FE25BCS365) &ndash; KLE Technological University, Hubballi &middot; Academic Year 2026-27</div>
+      <div>
+        <a href="index.html">Home</a> &middot;
+        <a href="theory.html">Theory</a> &middot;
+        <a href="lab.html">Lab</a> &middot;
+        <a href="references.html">References</a>
+      </div>
+    </div>
+  </footer>
+  <script src="assets/app.js"></script>
+  
+</body>
+</html>

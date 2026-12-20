@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Theory: Traveling Salesperson Problem (Branch-and-Bound) - Monil Parganiha DAA Portfolio</title>
+  <meta name="description" content="DAA Self-Learning Portfolio by Monil Parganiha, Roll No. 547, USN 01FE25BCS365, Semester III, KLE Technological University, Hubballi." />
+  <link rel="stylesheet" href="../assets/styles.css" />
+</head>
+<body>
+  
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="../index.html">
+        Monil Parganiha
+        <span class="brand-sub">Roll No. 547 | KLE Tech &middot; DAA Portfolio</span>
+      </a>
+      <nav class="top-nav" aria-label="Main navigation">
+        <a href="../index.html" class="">Home</a>
+        <a href="../about.html" class="">About Me</a>
+        <a href="../theory.html" class="active">Theory</a>
+        <a href="../lab.html" class="">Lab</a>
+        <a href="../references.html" class="">References</a>
+      </nav>
+      <div class="header-actions">
+        <button class="icon-btn theme-btn" type="button" data-theme-toggle>Dark</button>
+        <button class="icon-btn menu-btn" type="button" data-menu-toggle aria-label="Toggle menu">Menu</button>
+      </div>
+    </div>
+  </header>
+  
+  <div class="doc-layout">
+    <aside class="doc-sidebar" aria-label="Theory navigation">
+      <div class="sidebar-title">On This Page</div>
+      <ul class="toc-list">
+        <li><a href="#intro">1. Introduction</a></li>
+        <li><a href="#desc">2. Concept and Working</a></li>
+        <li><a href="#examples">3. Worked Examples (3)</a></li>
+        <li><a href="#pseudo">4. Algorithm / Pseudocode</a></li>
+        <li><a href="#complexity">5. Time &amp; Space Complexity</a></li>
+        <li><a href="#apps">6. Practical Applications</a></li>
+        <li><a href="#refs">7. References</a></li>
+      </ul>
+      <hr class="sidebar-divider" />
+      <div class="sidebar-title">All Theory Topics</div>
+      <ul class="toc-list">
+        <li><a href="master-theorem.html" class="">1. Master Theorem</a></li>
+          <li><a href="strassen.html" class="">2. Strassen's Matrix</a></li>
+          <li><a href="combinatorial.html" class="">3. Combinatorial Objects</a></li>
+          <li><a href="topological-sort.html" class="">4. Topological Sort</a></li>
+          <li><a href="skip-lists.html" class="">5. Skip Lists</a></li>
+          <li><a href="boyer-moore.html" class="">6. Boyer-Moore</a></li>
+          <li><a href="tsp.html" class="active">7. TSP (Branch & Bound)</a></li>
+      </ul>
+    </aside>
+    <main class="doc-main">
+      <div class="breadcrumb">
+        <a href="../index.html">Home</a> <span>/</span>
+        <a href="../theory.html">Theory</a> <span>/</span>
+        <span>TSP (Branch & Bound)</span>
+      </div>
+      <div class="page-header">
+        <div class="hero-kicker">Theory Topic 7 of 7 &middot; Branch & Bound</div>
+        <h1>Traveling Salesperson Problem (Branch-and-Bound)</h1>
+        <p>Skipping hopeless city routes using lower bounds to find the exact cheapest round-trip tour.</p>
+        <div class="header-links"><a href="../lab/tsp.html">Open corresponding Lab implementation &rarr;</a></div>
+      </div>
+
+      
+      <section class="doc-section" id="intro">
+        <div class="sec-heading">
+          <h2>1. Introduction</h2>
+        </div>
+        
+      <p>A salesperson starts at City 0, wants to visit every other city <strong>exactly once</strong>,
+      and return back to City 0 with the <strong>smallest total travel cost</strong>.</p>
+      <p>TSP is an <strong>NP-hard</strong> problem. Checking every possible order (brute force) takes <code>(n &minus; 1)!</code> tours,
+      which explodes very fast. <strong>Branch-and-Bound</strong> still guarantees the exact best answer,
+      but it skips bad routes early!</p>
+      </section>
+      
+      <section class="doc-section" id="desc">
+        <div class="sec-heading">
+          <h2>2. Concept and Working</h2>
+        </div>
+        
+      <p>How does Branch-and-Bound work?</p>
+      <ul>
+        <li><strong>State-Space Tree:</strong> Start at City 0. Each branch picks the next unvisited city.</li>
+        <li><strong>Best So Far (Upper Bound):</strong> Keep track of the cheapest complete tour found so far (<code>bestCost</code>).</li>
+        <li><strong>Lower Bound (Optimistic Estimate):</strong> For any partial path, compute the <em>minimum possible total cost</em> it could ever achieve if every remaining city got its single cheapest outgoing edge.</li>
+        <li><strong>Pruning Rule:</strong> If <code>lowerBound &ge; bestCost</code>, STOP exploring that branch immediately! It can never beat the tour we already have.</li>
+        <li><strong>Smart Ordering:</strong> Try cheaper next edges first so we find a good <code>bestCost</code> early and prune even more branches!</li>
+      </ul>
+      <div class="note-box">
+        <strong>Optimality condition:</strong> Our lower bound must <em>never overestimate</em> the true remaining cost. That way, we never accidentally prune the real best tour.
+      </div>
+      </section>
+      
+      <section class="doc-section" id="examples">
+        <div class="sec-heading">
+          <h2>3. Solved Examples</h2>
+        </div>
+        
+      <ol class="step-list">
+        <li><strong>Example 1 &mdash; Cheapest Outgoing Bound:</strong> Suppose we are at City 1 (cost so far 10), and unvisited cities are 2 and 3.
+          Even in the most optimistic case, we must leave 1 to {2,3}, leave 2 to {3,0}, and leave 3 to {2,0}.
+          Adding those 3 cheapest edges to 10 gives a 100% safe lower bound!</li>
+        <li><strong>Example 2 &mdash; Pruning a Bad Branch:</strong> Suppose we already found a complete tour of cost <strong>80</strong>.
+          Later we test path <code>0 &rarr; 3 &rarr; 1</code> with cost 45, and its lower bound is <code>85</code>.
+          Since <code>85 &ge; 80</code>, we <strong>prune</strong> this entire subtree without checking its remaining cities!</li>
+        <li><strong>Example 3 &mdash; Classic 4-City Matrix:</strong> For costs <code>[[0,10,15,20],[10,0,35,25],[15,35,0,30],[20,25,30,0]]</code>,
+          the optimal tour is <code>0 &rarr; 1 &rarr; 3 &rarr; 2 &rarr; 0</code> with total cost <code>10 + 25 + 30 + 15 = 80</code>.</li>
+      </ol>
+      </section>
+      
+      <section class="doc-section" id="pseudo">
+        <div class="sec-heading">
+          <h2>4. Algorithm / Pseudocode</h2>
+        </div>
+        
+        <div class="code-card" id="tpseudo-6-card">
+          <div class="code-toolbar">
+            <span>Pseudocode</span>
+            <div class="code-actions">
+              <button class="code-btn" type="button" data-expand-card="tpseudo-6-card">Expand</button>
+              <button class="code-btn" type="button" data-copy-target="tpseudo-6">Copy</button>
+              
+            </div>
+          </div>
+          <pre><code id="tpseudo-6">LOWER_BOUND(cost, visited, currCity, currWeight):
+  bound = currWeight + min edge from currCity to any unvisited city
+  for each unvisited city u:
+      bound += min edge from u to (any other unvisited city OR city 0)
+  return bound
+
+TSP_BNB(cost, currWeight, level, path):
+  if level == n:
+      total = currWeight + cost[path[n-1]][0]
+      if total &lt; bestCost:
+          bestCost = total
+          bestPath = path + [0]
+      return
+
+  sort unvisited next cities by edge cost (cheapest first)
+  for each next city:
+      lb = LOWER_BOUND(cost, visited + {next}, next, currWeight + cost[prev][next])
+      if lb &lt; bestCost:
+          TSP_BNB(cost, currWeight + cost[prev][next], level + 1, path + [next])
+      else:
+          prune branch!   // cannot beat bestCost</code></pre>
+        </div>
+      </section>
+      
+      <section class="doc-section" id="complexity">
+        <div class="sec-heading">
+          <h2>5. Time &amp; Space Complexity Analysis</h2>
+        </div>
+        
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Approach</th><th>Time (Worst Case)</th><th>Time (Practical Small n)</th><th>Space Complexity</th><th>Exact Answer?</th></tr></thead>
+          <tbody>
+            <tr><td>Brute Force</td><td class="num">O(n!)</td><td class="num">Always (n-1)! tours</td><td class="num">O(n)</td><td>Yes</td></tr>
+            <tr><td>Branch-and-Bound</td><td class="num">O(n!)</td><td class="num">Much faster (heavy pruning)</td><td class="num">O(n) (DFS stack)</td><td>Yes</td></tr>
+            <tr><td>Held-Karp DP</td><td class="num">O(n<sup>2</sup> &middot; 2<sup>n</sup>)</td><td class="num">Good up to ~20 cities</td><td class="num">O(n &middot; 2<sup>n</sup>)</td><td>Yes</td></tr>
+          </tbody>
+        </table>
+      </div>
+      </section>
+      
+      <section class="doc-section" id="apps">
+        <div class="sec-heading">
+          <h2>6. Practical Applications</h2>
+        </div>
+        
+      <ul>
+        <li>Delivery truck and courier route planning.</li>
+        <li>Drilling holes in printed circuit boards (PCBs) with minimum arm travel.</li>
+        <li>School bus pickup routing and warehouse order picking.</li>
+        <li>DNA sequencing and telescope scheduling.</li>
+      </ul>
+      </section>
+      
+      <section class="doc-section" id="refs">
+        <div class="sec-heading">
+          <h2>7. References</h2>
+        </div>
+        
+      <ul>
+        <li>Anany Levitin, <em>Design and Analysis of Algorithms</em>, Section 12.2 (Branch-and-Bound &amp; TSP).</li>
+        <li>Abdul Bari &mdash; <em>Traveling Salesperson Problem using Branch and Bound</em> (YouTube).</li>
+      </ul>
+      </section>
+
+      <div class="page-pager"><a class="pager-link" href="boyer-moore.html"><span class="pager-dir">&larr; Previous</span><span class="pager-title">Boyer-Moore</span></a><a class="pager-link" href="../lab.html" style="text-align:right;"><span class="pager-dir">Next &rarr;</span><span class="pager-title">Lab Implementations</span></a></div>
+    </main>
+  </div>
+  
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div>Monil Parganiha (Roll No. 547, USN: 01FE25BCS365) &ndash; KLE Technological University, Hubballi &middot; Academic Year 2026-27</div>
+      <div>
+        <a href="../index.html">Home</a> &middot;
+        <a href="../theory.html">Theory</a> &middot;
+        <a href="../lab.html">Lab</a> &middot;
+        <a href="../references.html">References</a>
+      </div>
+    </div>
+  </footer>
+  <script src="../assets/app.js"></script>
+  
+</body>
+</html>

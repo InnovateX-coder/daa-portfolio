@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Theory: Boyer-Moore Pattern Matching - Monil Parganiha DAA Portfolio</title>
+  <meta name="description" content="DAA Self-Learning Portfolio by Monil Parganiha, Roll No. 547, USN 01FE25BCS365, Semester III, KLE Technological University, Hubballi." />
+  <link rel="stylesheet" href="../assets/styles.css" />
+</head>
+<body>
+  
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="../index.html">
+        Monil Parganiha
+        <span class="brand-sub">Roll No. 547 | KLE Tech &middot; DAA Portfolio</span>
+      </a>
+      <nav class="top-nav" aria-label="Main navigation">
+        <a href="../index.html" class="">Home</a>
+        <a href="../about.html" class="">About Me</a>
+        <a href="../theory.html" class="active">Theory</a>
+        <a href="../lab.html" class="">Lab</a>
+        <a href="../references.html" class="">References</a>
+      </nav>
+      <div class="header-actions">
+        <button class="icon-btn theme-btn" type="button" data-theme-toggle>Dark</button>
+        <button class="icon-btn menu-btn" type="button" data-menu-toggle aria-label="Toggle menu">Menu</button>
+      </div>
+    </div>
+  </header>
+  
+  <div class="doc-layout">
+    <aside class="doc-sidebar" aria-label="Theory navigation">
+      <div class="sidebar-title">On This Page</div>
+      <ul class="toc-list">
+        <li><a href="#intro">1. Introduction</a></li>
+        <li><a href="#desc">2. Concept and Working</a></li>
+        <li><a href="#examples">3. Worked Examples (3)</a></li>
+        <li><a href="#pseudo">4. Algorithm / Pseudocode</a></li>
+        <li><a href="#complexity">5. Time &amp; Space Complexity</a></li>
+        <li><a href="#apps">6. Practical Applications</a></li>
+        <li><a href="#refs">7. References</a></li>
+      </ul>
+      <hr class="sidebar-divider" />
+      <div class="sidebar-title">All Theory Topics</div>
+      <ul class="toc-list">
+        <li><a href="master-theorem.html" class="">1. Master Theorem</a></li>
+          <li><a href="strassen.html" class="">2. Strassen's Matrix</a></li>
+          <li><a href="combinatorial.html" class="">3. Combinatorial Objects</a></li>
+          <li><a href="topological-sort.html" class="">4. Topological Sort</a></li>
+          <li><a href="skip-lists.html" class="">5. Skip Lists</a></li>
+          <li><a href="boyer-moore.html" class="active">6. Boyer-Moore</a></li>
+          <li><a href="tsp.html" class="">7. TSP (Branch & Bound)</a></li>
+      </ul>
+    </aside>
+    <main class="doc-main">
+      <div class="breadcrumb">
+        <a href="../index.html">Home</a> <span>/</span>
+        <a href="../theory.html">Theory</a> <span>/</span>
+        <span>Boyer-Moore</span>
+      </div>
+      <div class="page-header">
+        <div class="hero-kicker">Theory Topic 6 of 7 &middot; Space-Time Trade-off</div>
+        <h1>Boyer-Moore Pattern Matching</h1>
+        <p>Checking a pattern from right to left so we can skip many characters of text on a mismatch.</p>
+        <div class="header-links"><a href="../lab/boyer-moore.html">Open corresponding Lab implementation &rarr;</a></div>
+      </div>
+
+      
+      <section class="doc-section" id="intro">
+        <div class="sec-heading">
+          <h2>1. Introduction</h2>
+        </div>
+        
+      <p>Suppose you press <code>Ctrl + F</code> to search for the word <code>EXAMPLE</code> in a large document.
+      A brute-force search checks character by character from left to right and shifts by only <strong>1</strong> step on every mismatch.</p>
+      <p>The <strong>Boyer-Moore algorithm</strong> spends a little extra memory to precompute two small tables,
+      compares the pattern from <strong>right to left</strong>, and jumps forward many characters at once!</p>
+      </section>
+      
+      <section class="doc-section" id="desc">
+        <div class="sec-heading">
+          <h2>2. Concept and Working</h2>
+        </div>
+        
+      <p>When a mismatch happens while comparing from right to left, Boyer-Moore computes two safe shift distances and picks the <strong>larger</strong> one:</p>
+      <ol>
+        <li><strong>Bad-Character Rule:</strong> Look at the mismatched character <code>c</code> in the text.
+          If <code>c</code> does NOT appear in the pattern, jump the entire pattern past <code>c</code>!
+          If <code>c</code> appears earlier in the pattern at index <code>last[c]</code>, line that copy up with <code>c</code> (shift = <code>j - last[c]</code>, minimum 1).</li>
+        <li><strong>Good-Suffix Rule:</strong> Suppose the last few characters of the pattern already matched before the mismatch.
+          We shift to align that matching suffix with its next earlier copy in the pattern (or a matching prefix), so we never re-check impossible positions.</li>
+      </ol>
+      <div class="note-box">
+        <strong>Space-time trade-off:</strong> A tiny table built from the pattern once lets us skip most of the text without even reading it!
+      </div>
+      </section>
+      
+      <section class="doc-section" id="examples">
+        <div class="sec-heading">
+          <h2>3. Solved Examples</h2>
+        </div>
+        
+      <ol class="step-list">
+        <li><strong>Example 1 &mdash; Full Pattern Skip (Bad-Character):</strong><br>
+          Text: <code>HERE IS A SIMPLE EXAMPLE</code>, Pattern: <code>EXAMPLE</code> (length 7).<br>
+          First alignment compares <code>'E'</code> (pat[6]) with <code>'S'</code> (text[6]). <code>'S'</code> is not in <code>EXAMPLE</code> &rarr; jump straight by <strong>+7</strong>!</li>
+        <li><strong>Example 2 &mdash; Partial Match Shift:</strong><br>
+          Pattern: <code>EXAMPLE</code> aligned at index 7 (<code>"A SIMPL"</code>). Compare right-to-left: <code>'E'</code> vs <code>'L'</code>.
+          <code>'L'</code> is at index 5 in <code>EXAMPLE</code>, so jump <code>6 - 5 = 1</code> to align <code>L</code> with <code>L</code>.</li>
+        <li><strong>Example 3 &mdash; Good-Suffix Rule in Action:</strong><br>
+          Pattern: <code>ABAB</code>, mismatch happens after suffix <code>AB</code> already matched.
+          Good-Suffix knows <code>AB</code> appears earlier at index 0, so it shifts by <strong>2</strong> to align the two <code>AB</code>s directly.</li>
+      </ol>
+      </section>
+      
+      <section class="doc-section" id="pseudo">
+        <div class="sec-heading">
+          <h2>4. Algorithm / Pseudocode</h2>
+        </div>
+        
+        <div class="code-card" id="tpseudo-5-card">
+          <div class="code-toolbar">
+            <span>Pseudocode</span>
+            <div class="code-actions">
+              <button class="code-btn" type="button" data-expand-card="tpseudo-5-card">Expand</button>
+              <button class="code-btn" type="button" data-copy-target="tpseudo-5">Copy</button>
+              
+            </div>
+          </div>
+          <pre><code id="tpseudo-5">BOYER_MOORE(text, pattern):
+  badChar    = build last-index map for each char in pattern
+  goodSuffix = build good-suffix shift table for pattern
+  s = 0
+  while s &lt;= length(text) - length(pattern):
+      j = length(pattern) - 1
+      while j &gt;= 0 and pattern[j] == text[s + j]:
+          j = j - 1
+      if j &lt; 0:
+          record match at index s
+          s = s + goodSuffix[0]
+      else:
+          bcShift = max(1, j - badChar.get(text[s + j], -1))
+          gsShift = goodSuffix[j + 1]
+          s = s + max(bcShift, gsShift)</code></pre>
+        </div>
+      </section>
+      
+      <section class="doc-section" id="complexity">
+        <div class="sec-heading">
+          <h2>5. Time &amp; Space Complexity Analysis</h2>
+        </div>
+        
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Case</th><th>Boyer-Moore</th><th>Brute Force</th></tr></thead>
+          <tbody>
+            <tr><td>Best Case (big jumps)</td><td class="num">O(n / m)</td><td class="num">O(n)</td></tr>
+            <tr><td>Typical / Average</td><td class="num">Sublinear &lt; O(n)</td><td class="num">O(n)</td></tr>
+            <tr><td>Worst Case (with Good-Suffix)</td><td class="num">O(n + m)</td><td class="num">O(n &middot; m)</td></tr>
+            <tr><td>Extra Space</td><td class="num">O(|&Sigma;| + m)</td><td class="num">O(1)</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>The longer the pattern and the bigger the alphabet (like English text or source code), the faster Boyer-Moore skips through the text.</p>
+      </section>
+      
+      <section class="doc-section" id="apps">
+        <div class="sec-heading">
+          <h2>6. Practical Applications</h2>
+        </div>
+        
+      <ul>
+        <li>Text editors (<code>Ctrl+F</code>, find-and-replace) searching large files.</li>
+        <li>Command-line tools like GNU <code>grep</code> (uses Boyer-Moore ideas internally).</li>
+        <li>Searching source code repositories and log files.</li>
+        <li>Network intrusion detection (scanning packets for known bad signatures).</li>
+      </ul>
+      </section>
+      
+      <section class="doc-section" id="refs">
+        <div class="sec-heading">
+          <h2>7. References</h2>
+        </div>
+        
+      <ul>
+        <li>Anany Levitin, <em>Design and Analysis of Algorithms</em>, Section 7.2 (Horspool's and Boyer-Moore Algorithms).</li>
+        <li>GeeksforGeeks &mdash; <em>Boyer Moore Algorithm (Bad Character &amp; Good Suffix)</em>.</li>
+      </ul>
+      </section>
+
+      <div class="page-pager"><a class="pager-link" href="skip-lists.html"><span class="pager-dir">&larr; Previous</span><span class="pager-title">Skip Lists</span></a><a class="pager-link" href="tsp.html" style="text-align:right;"><span class="pager-dir">Next &rarr;</span><span class="pager-title">TSP (Branch & Bound)</span></a></div>
+    </main>
+  </div>
+  
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div>Monil Parganiha (Roll No. 547, USN: 01FE25BCS365) &ndash; KLE Technological University, Hubballi &middot; Academic Year 2026-27</div>
+      <div>
+        <a href="../index.html">Home</a> &middot;
+        <a href="../theory.html">Theory</a> &middot;
+        <a href="../lab.html">Lab</a> &middot;
+        <a href="../references.html">References</a>
+      </div>
+    </div>
+  </footer>
+  <script src="../assets/app.js"></script>
+  
+</body>
+</html>

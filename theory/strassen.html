@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Theory: Strassen's Matrix Multiplication - Monil Parganiha DAA Portfolio</title>
+  <meta name="description" content="DAA Self-Learning Portfolio by Monil Parganiha, Roll No. 547, USN 01FE25BCS365, Semester III, KLE Technological University, Hubballi." />
+  <link rel="stylesheet" href="../assets/styles.css" />
+</head>
+<body>
+  
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="../index.html">
+        Monil Parganiha
+        <span class="brand-sub">Roll No. 547 | KLE Tech &middot; DAA Portfolio</span>
+      </a>
+      <nav class="top-nav" aria-label="Main navigation">
+        <a href="../index.html" class="">Home</a>
+        <a href="../about.html" class="">About Me</a>
+        <a href="../theory.html" class="active">Theory</a>
+        <a href="../lab.html" class="">Lab</a>
+        <a href="../references.html" class="">References</a>
+      </nav>
+      <div class="header-actions">
+        <button class="icon-btn theme-btn" type="button" data-theme-toggle>Dark</button>
+        <button class="icon-btn menu-btn" type="button" data-menu-toggle aria-label="Toggle menu">Menu</button>
+      </div>
+    </div>
+  </header>
+  
+  <div class="doc-layout">
+    <aside class="doc-sidebar" aria-label="Theory navigation">
+      <div class="sidebar-title">On This Page</div>
+      <ul class="toc-list">
+        <li><a href="#intro">1. Introduction</a></li>
+        <li><a href="#desc">2. Concept and Working</a></li>
+        <li><a href="#examples">3. Worked Examples (3)</a></li>
+        <li><a href="#pseudo">4. Algorithm / Pseudocode</a></li>
+        <li><a href="#complexity">5. Time &amp; Space Complexity</a></li>
+        <li><a href="#apps">6. Practical Applications</a></li>
+        <li><a href="#refs">7. References</a></li>
+      </ul>
+      <hr class="sidebar-divider" />
+      <div class="sidebar-title">All Theory Topics</div>
+      <ul class="toc-list">
+        <li><a href="master-theorem.html" class="">1. Master Theorem</a></li>
+          <li><a href="strassen.html" class="active">2. Strassen's Matrix</a></li>
+          <li><a href="combinatorial.html" class="">3. Combinatorial Objects</a></li>
+          <li><a href="topological-sort.html" class="">4. Topological Sort</a></li>
+          <li><a href="skip-lists.html" class="">5. Skip Lists</a></li>
+          <li><a href="boyer-moore.html" class="">6. Boyer-Moore</a></li>
+          <li><a href="tsp.html" class="">7. TSP (Branch & Bound)</a></li>
+      </ul>
+    </aside>
+    <main class="doc-main">
+      <div class="breadcrumb">
+        <a href="../index.html">Home</a> <span>/</span>
+        <a href="../theory.html">Theory</a> <span>/</span>
+        <span>Strassen's Matrix</span>
+      </div>
+      <div class="page-header">
+        <div class="hero-kicker">Theory Topic 2 of 7 &middot; Divide & Conquer</div>
+        <h1>Strassen's Matrix Multiplication</h1>
+        <p>Multiplying two square matrices using 7 smaller products instead of 8.</p>
+        <div class="header-links"><a href="../lab/strassen.html">Open corresponding Lab implementation &rarr;</a></div>
+      </div>
+
+      
+      <section class="doc-section" id="intro">
+        <div class="sec-heading">
+          <h2>1. Introduction</h2>
+        </div>
+        
+      <p>Normal matrix multiplication uses three nested loops and needs <strong>n<sup>3</sup></strong> multiplications.
+      In 1969, Volker Strassen demonstrated that we can multiply two 2&times;2 matrices with only
+      <strong>7 multiplications</strong> instead of 8, by doing a few extra additions and subtractions.</p>
+      <p>When we apply this trick recursively to big matrices, the total work drops from <code>O(n<sup>3</sup>)</code> to <code>O(n<sup>2.807</sup>)</code>.</p>
+      </section>
+      
+      <section class="doc-section" id="desc">
+        <div class="sec-heading">
+          <h2>2. Concept and Working</h2>
+        </div>
+        
+      <p>Think of an <code>n &times; n</code> matrix split into four <code>(n/2) &times; (n/2)</code> blocks:</p>
+      <div class="math-box">A = [ A11  A12 ;  A21  A22 ] &nbsp;&nbsp;&nbsp; B = [ B11  B12 ;  B21  B22 ]</div>
+      <p>The normal divide-and-conquer method computes <strong>8 block products</strong>. Strassen computes only <strong>7 intermediate products (M1 to M7)</strong>:</p>
+      <ul>
+        <li><code>M1 = (A11 + A22) &times; (B11 + B22)</code></li>
+        <li><code>M2 = (A21 + A22) &times; B11</code></li>
+        <li><code>M3 = A11 &times; (B12 &minus; B22)</code></li>
+        <li><code>M4 = A22 &times; (B21 &minus; B11)</code></li>
+        <li><code>M5 = (A11 + A12) &times; B22</code></li>
+        <li><code>M6 = (A21 &minus; A11) &times; (B11 + B12)</code></li>
+        <li><code>M7 = (A12 &minus; A22) &times; (B21 + B22)</code></li>
+      </ul>
+      <p>Then we combine them to get the four answer blocks:</p>
+      <div class="math-box">C11 = M1 + M4 - M5 + M7 &nbsp;|&nbsp; C12 = M3 + M5 &nbsp;|&nbsp; C21 = M2 + M4 &nbsp;|&nbsp; C22 = M1 - M2 + M3 + M6</div>
+      <div class="note-box note-box-warm">
+        <strong>Practical limitation:</strong> If <code>n</code> is not a power of 2, we pad the matrix with zeros. For small matrices, the extra additions and memory make Strassen slightly slower than the simple loop.
+      </div>
+      </section>
+      
+      <section class="doc-section" id="examples">
+        <div class="sec-heading">
+          <h2>3. Solved Examples</h2>
+        </div>
+        
+      <ol class="step-list">
+        <li><strong>Example 1 &mdash; Standard 2&times;2:</strong> <code>A = [[1, 3], [7, 5]]</code>, <code>B = [[6, 8], [4, 2]]</code>.<br>
+          M1 = 6&times;8 = 48, M2 = 12&times;6 = 72, M3 = 1&times;6 = 6, M4 = 5&times;(-2) = -10, M5 = 4&times;2 = 8, M6 = 6&times;14 = 84, M7 = (-2)&times;6 = -12.<br>
+          C11 = 48 - 10 - 8 - 12 = <strong>18</strong>, C12 = 6 + 8 = <strong>14</strong>, C21 = 72 - 10 = <strong>62</strong>, C22 = 48 - 72 + 6 + 84 = <strong>66</strong>.<br>
+          <strong>Answer:</strong> <code>[[18, 14], [62, 66]]</code>.</li>
+        <li><strong>Example 2 &mdash; Identity Matrix:</strong> <code>A = [[4, -2], [3, 9]]</code>, <code>B = [[1, 0], [0, 1]]</code>.<br>
+          The 7 products simplify cleanly to give <code>C = [[4, -2], [3, 9]] = A</code>, proving Strassen respects the identity law.</li>
+        <li><strong>Example 3 &mdash; Non-power-of-2 (3&times;3):</strong> Pad both 3&times;3 matrices with a 4th row and 4th column of zeros to make them 4&times;4. Run Strassen on 4&times;4, then cut off the extra row and column to get the exact 3&times;3 result!</li>
+      </ol>
+      </section>
+      
+      <section class="doc-section" id="pseudo">
+        <div class="sec-heading">
+          <h2>4. Algorithm / Pseudocode</h2>
+        </div>
+        
+        <div class="code-card" id="tpseudo-1-card">
+          <div class="code-toolbar">
+            <span>Pseudocode</span>
+            <div class="code-actions">
+              <button class="code-btn" type="button" data-expand-card="tpseudo-1-card">Expand</button>
+              <button class="code-btn" type="button" data-copy-target="tpseudo-1">Copy</button>
+              
+            </div>
+          </div>
+          <pre><code id="tpseudo-1">STRASSEN(A, B):
+  n = size of A
+  if n == 1:
+      return [[ A[0][0] * B[0][0] ]]
+
+  Split A into A11, A12, A21, A22  (each n/2 x n/2)
+  Split B into B11, B12, B21, B22  (each n/2 x n/2)
+
+  M1 = STRASSEN(A11 + A22, B11 + B22)
+  M2 = STRASSEN(A21 + A22, B11)
+  M3 = STRASSEN(A11, B12 - B22)
+  M4 = STRASSEN(A22, B21 - B11)
+  M5 = STRASSEN(A11 + A12, B22)
+  M6 = STRASSEN(A21 - A11, B11 + B12)
+  M7 = STRASSEN(A12 - A22, B21 + B22)
+
+  C11 = M1 + M4 - M5 + M7
+  C12 = M3 + M5
+  C21 = M2 + M4
+  C22 = M1 - M2 + M3 + M6
+
+  return join(C11, C12, C21, C22)</code></pre>
+        </div>
+      </section>
+      
+      <section class="doc-section" id="complexity">
+        <div class="sec-heading">
+          <h2>5. Time &amp; Space Complexity Analysis</h2>
+        </div>
+        
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Method</th><th>Recurrence</th><th>Time Complexity</th><th>Space Complexity</th></tr></thead>
+          <tbody>
+            <tr><td>Conventional</td><td class="num">3 nested loops</td><td class="num">&Theta;(n<sup>3</sup>)</td><td class="num">O(n<sup>2</sup>)</td></tr>
+            <tr><td>Normal Divide &amp; Conquer</td><td class="num">T(n) = 8T(n/2) + n<sup>2</sup></td><td class="num">&Theta;(n<sup>3</sup>)</td><td class="num">O(n<sup>2</sup>)</td></tr>
+            <tr><td>Strassen's Method</td><td class="num">T(n) = 7T(n/2) + n<sup>2</sup></td><td class="num">&Theta;(n<sup>log<sub>2</sub>7</sup>) &approx; &Theta;(n<sup>2.807</sup>)</td><td class="num">O(n<sup>2</sup>)</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>Notice the difference! Reducing recursive calls from 8 to 7 beats 18 extra matrix additions when <code>n</code> becomes very large.</p>
+      </section>
+      
+      <section class="doc-section" id="apps">
+        <div class="sec-heading">
+          <h2>6. Practical Applications</h2>
+        </div>
+        
+      <ul>
+        <li>Large-scale scientific simulations and physics engines.</li>
+        <li>Machine learning and deep neural network matrix layers (hybrid threshold libraries).</li>
+        <li>3D computer graphics and image transformations on huge grids.</li>
+        <li>Graph theory algorithms like transitive closure and fast shortest paths.</li>
+      </ul>
+      </section>
+      
+      <section class="doc-section" id="refs">
+        <div class="sec-heading">
+          <h2>7. References</h2>
+        </div>
+        
+      <ul>
+        <li>CLRS, <em>Introduction to Algorithms</em>, Section 4.2 (Strassen's Algorithm).</li>
+        <li>Anany Levitin, <em>Design and Analysis of Algorithms</em>, Section 5.4.</li>
+      </ul>
+      </section>
+
+      <div class="page-pager"><a class="pager-link" href="master-theorem.html"><span class="pager-dir">&larr; Previous</span><span class="pager-title">Master Theorem</span></a><a class="pager-link" href="combinatorial.html" style="text-align:right;"><span class="pager-dir">Next &rarr;</span><span class="pager-title">Combinatorial Objects</span></a></div>
+    </main>
+  </div>
+  
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div>Monil Parganiha (Roll No. 547, USN: 01FE25BCS365) &ndash; KLE Technological University, Hubballi &middot; Academic Year 2026-27</div>
+      <div>
+        <a href="../index.html">Home</a> &middot;
+        <a href="../theory.html">Theory</a> &middot;
+        <a href="../lab.html">Lab</a> &middot;
+        <a href="../references.html">References</a>
+      </div>
+    </div>
+  </footer>
+  <script src="../assets/app.js"></script>
+  
+</body>
+</html>

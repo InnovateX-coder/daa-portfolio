@@ -1,0 +1,288 @@
+{
+  "runtime": "Node.js v24.22.1",
+  "generatedAt": "2026-12-19",
+  "strassen": [
+    {
+      "n": 8,
+      "conventionalMs": 0.0255,
+      "strassenMs": 0.0134
+    },
+    {
+      "n": 16,
+      "conventionalMs": 0.0164,
+      "strassenMs": 0.0306
+    },
+    {
+      "n": 32,
+      "conventionalMs": 0.0999,
+      "strassenMs": 0.12
+    },
+    {
+      "n": 64,
+      "conventionalMs": 0.7101,
+      "strassenMs": 1.0887
+    },
+    {
+      "n": 128,
+      "conventionalMs": 5.2827,
+      "strassenMs": 6.968
+    },
+    {
+      "n": 256,
+      "conventionalMs": 41.8667,
+      "strassenMs": 49.5451
+    }
+  ],
+  "combinatorial": [
+    {
+      "n": 4,
+      "k": 2,
+      "permCount": 24,
+      "combCount": 6,
+      "subCount": 16,
+      "permMs": 0.0228,
+      "combMs": 0.0043,
+      "subMs": 0.0024,
+      "bitSubMs": 0.0048
+    },
+    {
+      "n": 5,
+      "k": 2,
+      "permCount": 120,
+      "combCount": 10,
+      "subCount": 32,
+      "permMs": 0.0971,
+      "combMs": 0.0021,
+      "subMs": 0.0031,
+      "bitSubMs": 0.0046
+    },
+    {
+      "n": 6,
+      "k": 3,
+      "permCount": 720,
+      "combCount": 20,
+      "subCount": 64,
+      "permMs": 0.4468,
+      "combMs": 0.0036,
+      "subMs": 0.0048,
+      "bitSubMs": 0.0098
+    },
+    {
+      "n": 7,
+      "k": 3,
+      "permCount": 5040,
+      "combCount": 35,
+      "subCount": 128,
+      "permMs": 0.8414,
+      "combMs": 0.0059,
+      "subMs": 0.009,
+      "bitSubMs": 0.0425
+    },
+    {
+      "n": 8,
+      "k": 4,
+      "permCount": 40320,
+      "combCount": 70,
+      "subCount": 256,
+      "permMs": 6.1084,
+      "combMs": 0.0203,
+      "subMs": 0.043,
+      "bitSubMs": 0.0302
+    },
+    {
+      "n": 9,
+      "k": 4,
+      "permCount": 362880,
+      "combCount": 126,
+      "subCount": 512,
+      "permMs": 58.9764,
+      "combMs": 0.0684,
+      "subMs": 0.0375,
+      "bitSubMs": 0.0253
+    }
+  ],
+  "topologicalSort": [
+    {
+      "V": 100,
+      "E": 197,
+      "dfsMs": 0.0417,
+      "kahnMs": 0.0429
+    },
+    {
+      "V": 300,
+      "E": 597,
+      "dfsMs": 0.0477,
+      "kahnMs": 0.0662
+    },
+    {
+      "V": 600,
+      "E": 1197,
+      "dfsMs": 0.0641,
+      "kahnMs": 0.131
+    },
+    {
+      "V": 1000,
+      "E": 1997,
+      "dfsMs": 0.1134,
+      "kahnMs": 0.2205
+    },
+    {
+      "V": 2000,
+      "E": 3997,
+      "dfsMs": 0.2338,
+      "kahnMs": 0.3961
+    },
+    {
+      "V": 4000,
+      "E": 7997,
+      "dfsMs": 0.2995,
+      "kahnMs": 0.4268
+    }
+  ],
+  "skipList": {
+    "random": [
+      {
+        "n": 500,
+        "skipInsertMs": 0.6053,
+        "bstInsertMs": 0.169,
+        "skipSearchMs": 0.3934,
+        "bstSearchMs": 0.2515
+      },
+      {
+        "n": 1000,
+        "skipInsertMs": 0.263,
+        "bstInsertMs": 0.3245,
+        "skipSearchMs": 0.1561,
+        "bstSearchMs": 0.0719
+      },
+      {
+        "n": 2500,
+        "skipInsertMs": 0.7413,
+        "bstInsertMs": 0.2153,
+        "skipSearchMs": 0.1747,
+        "bstSearchMs": 0.0961
+      },
+      {
+        "n": 5000,
+        "skipInsertMs": 1.6391,
+        "bstInsertMs": 0.4022,
+        "skipSearchMs": 0.2863,
+        "bstSearchMs": 0.0873
+      },
+      {
+        "n": 10000,
+        "skipInsertMs": 3.3051,
+        "bstInsertMs": 0.9095,
+        "skipSearchMs": 0.259,
+        "bstSearchMs": 0.106
+      }
+    ],
+    "sortedComparison": {
+      "n": 2000,
+      "skipInsertMs": 0.3537,
+      "bstInsertMs": 2.281,
+      "skipSearchMs": 0.0483,
+      "bstSearchMs": 1.0008
+    }
+  },
+  "boyerMoore": [
+    {
+      "n": 1000,
+      "bmMs": 0.015,
+      "bfMs": 0.0172,
+      "bmComparisons": 141,
+      "bfComparisons": 1041
+    },
+    {
+      "n": 5000,
+      "bmMs": 0.0219,
+      "bfMs": 0.0216,
+      "bmComparisons": 698,
+      "bfComparisons": 5225
+    },
+    {
+      "n": 10000,
+      "bmMs": 0.0406,
+      "bfMs": 0.0387,
+      "bmComparisons": 1384,
+      "bfComparisons": 10392
+    },
+    {
+      "n": 25000,
+      "bmMs": 0.1032,
+      "bfMs": 0.0864,
+      "bmComparisons": 3407,
+      "bfComparisons": 26011
+    },
+    {
+      "n": 50000,
+      "bmMs": 0.1759,
+      "bfMs": 0.1746,
+      "bmComparisons": 6851,
+      "bfComparisons": 52017
+    },
+    {
+      "n": 100000,
+      "bmMs": 0.2933,
+      "bfMs": 0.3518,
+      "bmComparisons": 13657,
+      "bfComparisons": 103952
+    }
+  ],
+  "tsp": [
+    {
+      "n": 4,
+      "optimalCost": 185,
+      "bnbMs": 0.0112,
+      "bfMs": 0.007,
+      "bnbNodes": 6,
+      "bnbPruned": 5,
+      "bfTours": 6
+    },
+    {
+      "n": 5,
+      "optimalCost": 231,
+      "bnbMs": 0.0101,
+      "bfMs": 0.0187,
+      "bnbNodes": 15,
+      "bnbPruned": 13,
+      "bfTours": 24
+    },
+    {
+      "n": 6,
+      "optimalCost": 200,
+      "bnbMs": 0.0184,
+      "bfMs": 0.0882,
+      "bnbNodes": 21,
+      "bnbPruned": 32,
+      "bfTours": 120
+    },
+    {
+      "n": 7,
+      "optimalCost": 243,
+      "bnbMs": 0.0826,
+      "bfMs": 0.535,
+      "bnbNodes": 93,
+      "bnbPruned": 178,
+      "bfTours": 720
+    },
+    {
+      "n": 8,
+      "optimalCost": 203,
+      "bnbMs": 0.1874,
+      "bfMs": 4.0203,
+      "bnbNodes": 156,
+      "bnbPruned": 373,
+      "bfTours": 5040
+    },
+    {
+      "n": 9,
+      "optimalCost": 248,
+      "bnbMs": 0.494,
+      "bfMs": 2.3156,
+      "bnbNodes": 225,
+      "bnbPruned": 700,
+      "bfTours": 40320
+    }
+  ]
+}

@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Theory Study Notes - Monil Parganiha DAA Portfolio</title>
+  <meta name="description" content="DAA Self-Learning Portfolio by Monil Parganiha, Roll No. 547, USN 01FE25BCS365, Semester III, KLE Technological University, Hubballi." />
+  <link rel="stylesheet" href="assets/styles.css" />
+</head>
+<body>
+  
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="index.html">
+        Monil Parganiha
+        <span class="brand-sub">Roll No. 547 | KLE Tech &middot; DAA Portfolio</span>
+      </a>
+      <nav class="top-nav" aria-label="Main navigation">
+        <a href="index.html" class="">Home</a>
+        <a href="about.html" class="">About Me</a>
+        <a href="theory.html" class="active">Theory</a>
+        <a href="lab.html" class="">Lab</a>
+        <a href="references.html" class="">References</a>
+      </nav>
+      <div class="header-actions">
+        <button class="icon-btn theme-btn" type="button" data-theme-toggle>Dark</button>
+        <button class="icon-btn menu-btn" type="button" data-menu-toggle aria-label="Toggle menu">Menu</button>
+      </div>
+    </div>
+  </header>
+  
+<main class="container">
+  <div class="page-header">
+    <h1>Theory Study Notes</h1>
+    <p>
+      Structured notes for all 7 Theory topics specified in the self-learning guidelines.
+      Each page includes an introduction, clear explanation, three worked examples, pseudocode,
+      complexity analysis, practical applications, and references.
+    </p>
+  </div>
+
+  <div class="cards-grid">
+    
+    <a class="topic-card" href="theory/master-theorem.html">
+      <div class="card-top">
+        <span class="topic-num">Theory 1</span>
+        <span class="badge badge-amber">Recurrences</span>
+      </div>
+      <h3>Master Theorem</h3>
+      <p>A direct method to determine the time complexity of divide-and-conquer recurrences.</p>
+      <span class="card-link-hint">Read notes &rarr;</span>
+    </a>
+    <a class="topic-card" href="theory/strassen.html">
+      <div class="card-top">
+        <span class="topic-num">Theory 2</span>
+        <span class="badge badge-amber">Divide & Conquer</span>
+      </div>
+      <h3>Strassen's Matrix Multiplication</h3>
+      <p>Reducing eight recursive multiplications to seven for faster large matrix multiplication.</p>
+      <span class="card-link-hint">Read notes &rarr;</span>
+    </a>
+    <a class="topic-card" href="theory/combinatorial.html">
+      <div class="card-top">
+        <span class="topic-num">Theory 3</span>
+        <span class="badge badge-amber">Backtracking</span>
+      </div>
+      <h3>Generating Combinatorial Objects</h3>
+      <p>Systematic methods to generate permutations, combinations, and subsets.</p>
+      <span class="card-link-hint">Read notes &rarr;</span>
+    </a>
+    <a class="topic-card" href="theory/topological-sort.html">
+      <div class="card-top">
+        <span class="topic-num">Theory 4</span>
+        <span class="badge badge-amber">Graph DFS</span>
+      </div>
+      <h3>Topological Sorting (DFS)</h3>
+      <p>Ordering vertices of a directed acyclic graph based on dependency rules.</p>
+      <span class="card-link-hint">Read notes &rarr;</span>
+    </a>
+    <a class="topic-card" href="theory/skip-lists.html">
+      <div class="card-top">
+        <span class="topic-num">Theory 5</span>
+        <span class="badge badge-amber">Data Structure</span>
+      </div>
+      <h3>Skip Lists</h3>
+      <p>A layered sorted linked list using random levels to achieve fast operations.</p>
+      <span class="card-link-hint">Read notes &rarr;</span>
+    </a>
+    <a class="topic-card" href="theory/boyer-moore.html">
+      <div class="card-top">
+        <span class="topic-num">Theory 6</span>
+        <span class="badge badge-amber">String Matching</span>
+      </div>
+      <h3>Boyer-Moore Pattern Matching</h3>
+      <p>Right-to-left pattern comparison using shift rules to skip unnecessary checks.</p>
+      <span class="card-link-hint">Read notes &rarr;</span>
+    </a>
+    <a class="topic-card" href="theory/tsp.html">
+      <div class="card-top">
+        <span class="topic-num">Theory 7</span>
+        <span class="badge badge-amber">Branch & Bound</span>
+      </div>
+      <h3>Traveling Salesperson Problem</h3>
+      <p>Using lower bounds to eliminate non-promising routes and find the minimum tour.</p>
+      <span class="card-link-hint">Read notes &rarr;</span>
+    </a>
+  </div>
+
+  <section class="doc-section" style="margin-top:1.6rem;">
+    <div class="sec-heading"><h2>Complexity Reference Summary</h2></div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>Topic</th><th>Technique / Category</th><th>Time Complexity</th><th>Extra Space</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><a href="theory/master-theorem.html">Master Theorem</a></td><td>Recurrence Analysis</td><td class="num">Solves T(n)=aT(n/b)+f(n)</td><td class="num">Algorithm-dependent</td></tr>
+          <tr><td><a href="theory/strassen.html">Strassen's Matrix</a></td><td>Divide and Conquer</td><td class="num">O(n<sup>2.807</sup>)</td><td class="num">O(n<sup>2</sup>)</td></tr>
+          <tr><td><a href="theory/combinatorial.html">Combinatorial Objects</a></td><td>Backtracking</td><td class="num">O(n!), O(C(n,k)), O(2<sup>n</sup>)</td><td class="num">O(n) stack + output</td></tr>
+          <tr><td><a href="theory/topological-sort.html">Topological Sort (DFS)</a></td><td>DFS on DAG</td><td class="num">O(V + E)</td><td class="num">O(V)</td></tr>
+          <tr><td><a href="theory/skip-lists.html">Skip Lists</a></td><td>Probabilistic Structure</td><td class="num">O(log n) expected</td><td class="num">O(n) expected</td></tr>
+          <tr><td><a href="theory/boyer-moore.html">Boyer-Moore Search</a></td><td>Space-Time Trade-off</td><td class="num">O(n / m) best, O(n+m) worst</td><td class="num">O(|&Sigma;| + m)</td></tr>
+          <tr><td><a href="theory/tsp.html">TSP (Branch &amp; Bound)</a></td><td>Branch and Bound</td><td class="num">Faster than (n-1)! on avg</td><td class="num">O(n) DFS stack</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+</main>
+  
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div>Monil Parganiha (Roll No. 547, USN: 01FE25BCS365) &ndash; KLE Technological University, Hubballi &middot; Academic Year 2026-27</div>
+      <div>
+        <a href="index.html">Home</a> &middot;
+        <a href="theory.html">Theory</a> &middot;
+        <a href="lab.html">Lab</a> &middot;
+        <a href="references.html">References</a>
+      </div>
+    </div>
+  </footer>
+  <script src="assets/app.js"></script>
+  
+</body>
+</html>

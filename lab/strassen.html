@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lab: Strassen's Matrix Multiplication - Monil Parganiha DAA Portfolio</title>
+  <meta name="description" content="DAA Self-Learning Portfolio by Monil Parganiha, Roll No. 547, USN 01FE25BCS365, Semester III, KLE Technological University, Hubballi." />
+  <link rel="stylesheet" href="../assets/styles.css" />
+</head>
+<body>
+  
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="../index.html">
+        Monil Parganiha
+        <span class="brand-sub">Roll No. 547 | KLE Tech &middot; DAA Portfolio</span>
+      </a>
+      <nav class="top-nav" aria-label="Main navigation">
+        <a href="../index.html" class="">Home</a>
+        <a href="../about.html" class="">About Me</a>
+        <a href="../theory.html" class="">Theory</a>
+        <a href="../lab.html" class="active">Lab</a>
+        <a href="../references.html" class="">References</a>
+      </nav>
+      <div class="header-actions">
+        <button class="icon-btn theme-btn" type="button" data-theme-toggle>Dark</button>
+        <button class="icon-btn menu-btn" type="button" data-menu-toggle aria-label="Toggle menu">Menu</button>
+      </div>
+    </div>
+  </header>
+  
+  <div class="doc-layout">
+    <aside class="doc-sidebar" aria-label="Lab navigation">
+      <div class="sidebar-title">Contents</div>
+      <ul class="toc-list">
+        <li><a href="#problem">1. Problem Definition</a></li>
+        <li><a href="#pseudocode">2. Algorithm / Pseudocode</a></li>
+        <li><a href="#code">3. Program Implementation</a></li>
+        <li><a href="#output">4. Sample Input &amp; Output</a></li>
+        <li><a href="#dryrun">5. Dry Run / Trace</a></li>
+        <li><a href="#tests">6. Test Cases</a></li>
+        <li><a href="#time">7. Time Complexity</a></li>
+        <li><a href="#space">8. Space Complexity</a></li>
+        <li><a href="#perf">9. Performance Observation</a></li>
+        <li><a href="#compare">10. Comparison</a></li>
+        <li><a href="#conclusion">11. Conclusion</a></li>
+        <li><a href="#demo">Interactive Demo</a></li>
+      </ul>
+      <hr class="sidebar-divider" />
+      <div class="sidebar-title">All Lab Topics</div>
+      <ul class="toc-list">
+        <li><a href="strassen.html" class="active">1. Strassen's Matrix</a></li>
+          <li><a href="combinatorial.html" class="">2. Combinatorial Objects</a></li>
+          <li><a href="topological-sort.html" class="">3. Topological Sort</a></li>
+          <li><a href="skip-list.html" class="">4. Skip List</a></li>
+          <li><a href="boyer-moore.html" class="">5. Boyer-Moore</a></li>
+          <li><a href="tsp.html" class="">6. TSP (Branch & Bound)</a></li>
+      </ul>
+    </aside>
+    <main class="doc-main">
+      <div class="breadcrumb">
+        <a href="../index.html">Home</a> <span>/</span>
+        <a href="../lab.html">Lab</a> <span>/</span>
+        <span>Strassen's Matrix</span>
+      </div>
+      <div class="page-header">
+        <div class="hero-kicker">Lab 1 of 6 &middot; Divide & Conquer</div>
+        <h1>Strassen's Matrix Multiplication</h1>
+        <p>Multiply two matrices using Strassen's 7-product method and compare it with normal multiplication.</p>
+        <div class="header-links">
+          <a href="../code/strassen.js" target="_blank" rel="noopener">Source file: strassen.js</a>
+          <a href="../theory/strassen.html">Corresponding Theory notes &rarr;</a>
+        </div>
+      </div>
+
+      
+      <section class="doc-section" id="problem">
+        <div class="sec-heading">
+          <h2>1. Problem Definition</h2>
+        </div>
+        
+    <p>Given two matrices <strong>A</strong> and <strong>B</strong>, compute their product matrix <strong>C = A &times; B</strong> using
+    <strong>Strassen's divide-and-conquer algorithm</strong>. If the matrix size is not a power of 2, pad it with zeros,
+    solve, and trim the answer back to the original size.</p>
+    <ul>
+      <li><strong>Input:</strong> Two compatible matrices A (m &times; p) and B (p &times; n).</li>
+      <li><strong>Output:</strong> Product matrix C (m &times; n).</li>
+      <li><strong>Goal:</strong> Compare Strassen's speed with the simple triple-loop method.</li>
+    </ul>
+      </section>
+      
+      <section class="doc-section" id="pseudocode">
+        <div class="sec-heading">
+          <h2>2. Algorithm / Pseudocode</h2>
+        </div>
+        
+        <div class="code-card" id="lpseudo-0-card">
+          <div class="code-toolbar">
+            <span>Pseudocode</span>
+            <div class="code-actions">
+              <button class="code-btn" type="button" data-expand-card="lpseudo-0-card">Expand</button>
+              <button class="code-btn" type="button" data-copy-target="lpseudo-0">Copy</button>
+              
+            </div>
+          </div>
+          <pre><code id="lpseudo-0">STRASSEN(A, B, threshold):
+  n = size of A (padded to next power of 2)
+  if n &lt;= threshold:
+      return CONVENTIONAL_MULTIPLY(A, B)
+
+  Split A into A11, A12, A21, A22
+  Split B into B11, B12, B21, B22
+
+  M1 = STRASSEN(A11 + A22, B11 + B22)
+  M2 = STRASSEN(A21 + A22, B11)
+  M3 = STRASSEN(A11, B12 - B22)
+  M4 = STRASSEN(A22, B21 - B11)
+  M5 = STRASSEN(A11 + A12, B22)
+  M6 = STRASSEN(A21 - A11, B11 + B12)
+  M7 = STRASSEN(A12 - A22, B21 + B22)
+
+  C11 = M1 + M4 - M5 + M7
+  C12 = M3 + M5
+  C21 = M2 + M4
+  C22 = M1 - M2 + M3 + M6
+  return JOIN(C11, C12, C21, C22)</code></pre>
+        </div>
+      </section>
+      
+      <section class="doc-section" id="code">
+        <div class="sec-heading">
+          <h2>3. Program Implementation</h2>
+        </div>
+        <p>Written in plain <strong>JavaScript (Node.js)</strong>. Run locally using <code>node code/strassen.js</code>.</p>
+        <div class="code-card" id="lcode-0-card">
+          <div class="code-toolbar">
+            <span>code/strassen.js</span>
+            <div class="code-actions">
+              <button class="code-btn" type="button" data-expand-card="lcode-0-card">Expand</button>
+              <button class="code-btn" type="button" data-copy-target="lcode-0">Copy</button>
+              <a class="code-btn" href="../code/strassen.js" target="_blank" rel="noopener">Open file</a>
+            </div>
+          </div>
+          <pre><code id="lcode-0">/**
+ * Algorithm : Strassen's Matrix Multiplication (vs. Conventional Multiplication)
+ * Student   : Monil Parganiha | Roll No.: 547 | USN: 01FE25BCS365
+ * Course    : Design and Analysis of Algorithms Lab (Semester III)
+ * Run       : node code/strassen.js
+ */
+
+// Helper: create an n x n matrix filled with 0
+function createMatrix(n) {
+  return Array.from({ length: n }, () =&gt; new Array(n).fill(0));
+}
+
+// Helper: find the next power of 2 that is &gt;= n
+function nextPowerOfTwo(n) {
+  let p = 1;
+  while (p &lt; n) p *= 2;
+  return p;
+}
+
+// Helper: pad a matrix with zeros to make its size size x size
+function padMatrix(M, size) {
+  const result = createMatrix(size);
+  for (let i = 0; i &lt; M.length; i++) {
+    for (let j = 0; j &lt; M[0].length; j++) {
+      result[i][j] = M[i][j];
+    }
+  }
+  return result;
+}
+
+// Helper: trim a padded matrix back to rows x cols
+function trimMatrix(M, rows, cols) {
+  return Array.from({ length: rows }, (_, i) =&gt; M[i].slice(0, cols));
+}
+
+// Helper: add two square matrices A and B
+function addMatrix(A, B) {
+  const n = A.length;
+  const C = createMatrix(n);
+  for (let i = 0; i &lt; n; i++) {
+    for (let j = 0; j &lt; n; j++) {
+      C[i][j] = A[i][j] + B[i][j];
+    }
+  }
+  return C;
+}
+
+// Helper: subtract matrix B from matrix A (A - B)
+function subMatrix(A, B) {
+  const n = A.length;
+  const C = createMatrix(n);
+  for (let i = 0; i &lt; n; i++) {
+    for (let j = 0; j &lt; n; j++) {
+      C[i][j] = A[i][j] - B[i][j];
+    }
+  }
+  return C;
+}
+
+// Helper: split an n x n matrix into four (n/2) x (n/2) quadrants
+function splitMatrix(M) {
+  const mid = M.length / 2;
+  const A11 = createMatrix(mid);
+  const A12 = createMatrix(mid);
+  const A21 = createMatrix(mid);
+  const A22 = createMatrix(mid);
+
+  for (let i = 0; i &lt; mid; i++) {
+    for (let j = 0; j &lt; mid; j++) {
+      A11[i][j] = M[i][j];
+      A12[i][j] = M[i][j + mid];
+      A21[i][j] = M[i + mid][j];
+      A22[i][j] = M[i + mid][j + mid];
+    }
+  }
+  return [A11, A12, A21, A22];
+}
+
+// Helper: join four quadrants into one full n x n matrix
+function joinMatrix(C11, C12, C21, C22) {
+  const mid = C11.length;
+  const C = createMatrix(mid * 2);
+  for (let i = 0; i &lt; mid; i++) {
+    for (let j = 0; j &lt; mid; j++) {
+      C[i][j] = C11[i][j];
+      C[i][j + mid] = C12[i][j];
+      C[i + mid][j] = C21[i][j];
+      C[i + mid][j + mid] = C22[i][j];
+    }
+  }
+  return C;
+}
+
+// Standard (Conventional) matrix multiplication - O(n^3)
+function conventionalMultiply(A, B) {
+  const rows = A.length;
+  const common = A[0].length;
+  const cols = B[0].length;
+  const C = Array.from({ length: rows }, () =&gt; new Array(cols).fill(0));
+
+  for (let i = 0; i &lt; rows; i++) {
+    for (let k = 0; k &lt; common; k++) {
+      for (let j = 0; j &lt; cols; j++) {
+        C[i][j] += A[i][k] * B[k][j];
+      }
+    }
+  }
+  return C;
+}
+
+// Recursive Strassen step on power-of-2 square matrices
+function strassenCore(A, B, threshold = 1) {
+  const n = A.length;
+
+  // Base case: stop dividing at the chosen threshold
+  if (n &lt;= threshold) {
+    return conventionalMultiply(A, B);
+  }
+
+  // Split both matrices into 4 smaller sub-matrices
+  const [A11, A12, A21, A22] = splitMatrix(A);
+  const [B11, B12, B21, B22] = splitMatrix(B);
+
+  // Compute the 7 Strassen products (instead of 8 normal products)
+  const M1 = strassenCore(addMatrix(A11, A22), addMatrix(B11, B22), threshold);
+  const M2 = strassenCore(addMatrix(A21, A22), B11, threshold);
+  const M3 = strassenCore(A11, subMatrix(B12, B22), threshold);
+  const M4 = strassenCore(A22, subMatrix(B21, B11), threshold);
+  const M5 = strassenCore(addMatrix(A11, A12), B22, threshold);
+  const M6 = strassenCore(subMatrix(A21, A11), addMatrix(B11, B12), threshold);
+  const M7 = strassenCore(subMatrix(A12, A22), addMatrix(B21, B22), threshold);
+
+  // Combine the 7 products to build the 4 result quadrants
+  const C11 = addMatrix(subMatrix(addMatrix(M1, M4), M5), M7);
+  const C12 = addMatrix(M3, M5);
+  const C21 = addMatrix(M2, M4);
+  const C22 = addMatrix(addMatrix(subMatrix(M1, M2), M3), M6);
+
+  return joinMatrix(C11, C12, C21, C22);
+}
+
+// Public Strassen function: handles any rectangular/non-power-of-2 size
+function strassenMultiply(A, B, threshold = 1) {
+  const rows = A.length;
+  const common = A[0].length;
+  const cols = B[0].length;
+  const maxDim = Math.max(rows, common, cols);
+  const size = nextPowerOfTwo(maxDim);
+
+  const paddedA = padMatrix(A, size);
+  const paddedB = padMatrix(B, size);
+  const paddedC = strassenCore(paddedA, paddedB, threshold);
+
+  return trimMatrix(paddedC, rows, cols);
+}
+
+// Helper: check if two matrices are completely equal
+function matricesEqual(X, Y) {
+  if (X.length !== Y.length || X[0].length !== Y[0].length) return false;
+  for (let i = 0; i &lt; X.length; i++) {
+    for (let j = 0; j &lt; X[0].length; j++) {
+      if (X[i][j] !== Y[i][j]) return false;
+    }
+  }
+  return true;
+}
+
+function formatMatrix(M) {
+  return M.map((row) =&gt; &quot;[ &quot; + row.map((v) =&gt; String(v).padStart(4)).join(&quot; &quot;) + &quot; ]&quot;).join(&quot;\n&quot;);
+}
+
+// Run demo and test cases when executed directly
+if (require.main === module) {
+  console.log(&quot;=== Strassen's Matrix Multiplication Demo ===\n&quot;);
+
+  const A = [
+    [1, 3],
+    [7, 5],
+  ];
+  const B = [
+    [6, 8],
+    [4, 2],
+  ];
+
+  console.log(&quot;Matrix A:\n&quot; + formatMatrix(A));
+  console.log(&quot;\nMatrix B:\n&quot; + formatMatrix(B));
+  console.log(&quot;\nStrassen Output:\n&quot; + formatMatrix(strassenMultiply(A, B)));
+  console.log(&quot;\nConventional Output:\n&quot; + formatMatrix(conventionalMultiply(A, B)));
+
+  const tests = [
+    {
+      name: &quot;Normal 2x2 matrices&quot;,
+      A: [[1, 3], [7, 5]],
+      B: [[6, 8], [4, 2]],
+    },
+    {
+      name: &quot;Non-power-of-2 (3x3) matrices&quot;,
+      A: [[1, 2, 3], [4, 5, 6], [7, 8, 9]],
+      B: [[9, 8, 7], [6, 5, 4], [3, 2, 1]],
+    },
+    {
+      name: &quot;Boundary 1x1 matrix&quot;,
+      A: [[7]],
+      B: [[9]],
+    },
+    {
+      name: &quot;Special zero matrix&quot;,
+      A: [[0, 0], [0, 0]],
+      B: [[5, -3], [2, 8]],
+    },
+    {
+      name: &quot;Special identity matrix&quot;,
+      A: [[4, -2], [3, 9]],
+      B: [[1, 0], [0, 1]],
+    },
+    {
+      name: &quot;Negative numbers 2x2&quot;,
+      A: [[-2, 4], [1, -3]],
+      B: [[5, -1], [-3, 2]],
+    },
+  ];
+
+  console.log(&quot;\n--- Test Case Summary ---&quot;);
+  for (const t of tests) {
+    const expected = conventionalMultiply(t.A, t.B);
+    const actual = strassenMultiply(t.A, t.B);
+    const pass = matricesEqual(expected, actual);
+    console.log(`${pass ? &quot;PASS&quot; : &quot;FAIL&quot;} | ${t.name} -&gt; ${JSON.stringify(actual)}`);
+  }
+}
+
+module.exports = { conventionalMultiply, strassenMultiply, matricesEqual };
+</code></pre>
+        </div>
+      </section>
+      
+      <section class="doc-section" id="output">
+        <div class="sec-heading">
+          <h2>4. Sample Input and Output</h2>
+        </div>
+        
+    <div class="console-box"><span class="console-label">Console output from running node code/strassen.js</span>=== Strassen's Matrix Multiplication Demo ===
+
+Matrix A:
+[    1    3 ]
+[    7    5 ]
+
+Matrix B:
+[    6    8 ]
+[    4    2 ]
+
+Strassen Output:
+[   18   14 ]
+[   62   66 ]
+
+Conventional Output:
+[   18   14 ]
+[   62   66 ]
+
+--- Test Case Summary ---
+PASS | Normal 2x2 matrices -> [[18,14],[62,66]]
+PASS | Non-power-of-2 (3x3) matrices -> [[30,24,18],[84,69,54],[138,114,90]]
+PASS | Boundary 1x1 matrix -> [[63]]
+PASS | Special zero matrix -> [[0,0],[0,0]]
+PASS | Special identity matrix -> [[4,-2],[3,9]]
+PASS | Negative numbers 2x2 -> [[-22,10],[14,-7]]</div>
+      </section>
+      
+      <section class="doc-section" id="dryrun">
+        <div class="sec-heading">
+          <h2>5. Dry Run</h2>
+        </div>
+        
+    <p>Trace for <code>A = [[1, 3], [7, 5]]</code> and <code>B = [[6, 8], [4, 2]]</code>:</p>
+    <ol class="step-list">
+      <li><code>M1 = (1 + 5) &times; (6 + 2) = 6 &times; 8 = 48</code></li>
+      <li><code>M2 = (7 + 5) &times; 6 = 12 &times; 6 = 72</code></li>
+      <li><code>M3 = 1 &times; (8 &minus; 2) = 1 &times; 6 = 6</code></li>
+      <li><code>M4 = 5 &times; (4 &minus; 6) = 5 &times; (&minus;2) = &minus;10</code></li>
+      <li><code>M5 = (1 + 3) &times; 2 = 4 &times; 2 = 8</code></li>
+      <li><code>M6 = (7 &minus; 1) &times; (6 + 8) = 6 &times; 14 = 84</code></li>
+      <li><code>M7 = (3 &minus; 5) &times; (4 + 2) = (&minus;2) &times; 6 = &minus;12</code></li>
+      <li>Combine: <code>C11 = 48 + (-10) - 8 + (-12) = 18</code>, <code>C12 = 6 + 8 = 14</code>, <code>C21 = 72 + (-10) = 62</code>, <code>C22 = 48 - 72 + 6 + 84 = 66</code>.<br>
+        Final matrix: <strong><code>[[18, 14], [62, 66]]</code></strong>.</li>
+    </ol>
+      </section>
+      
+      <section class="doc-section" id="tests">
+        <div class="sec-heading">
+          <h2>6. Test Cases</h2>
+        </div>
+        <div class="table-wrap"><table>
+    <thead><tr><th>ID</th><th>Type</th><th>Input</th><th>Expected</th><th>Actual</th><th>Status</th></tr></thead>
+    <tbody>
+      <tr><td class="num">T1</td><td>Normal</td><td>2&times;2: [[1,3],[7,5]] &times; [[6,8],[4,2]]</td><td>[[18,14],[62,66]]</td><td>[[18,14],[62,66]]</td><td><span class="badge badge-pass">PASS</span></td></tr><tr><td class="num">T2</td><td>Normal</td><td>3&times;3 padded to 4&times;4</td><td>[[30,24,18],[84,69,54],[138,114,90]]</td><td>[[30,24,18],[84,69,54],[138,114,90]]</td><td><span class="badge badge-pass">PASS</span></td></tr><tr><td class="num">T3</td><td>Boundary</td><td>1&times;1: [[7]] &times; [[9]]</td><td>[[63]]</td><td>[[63]]</td><td><span class="badge badge-pass">PASS</span></td></tr><tr><td class="num">T4</td><td>Special</td><td>Zero matrix &times; [[5,-3],[2,8]]</td><td>[[0,0],[0,0]]</td><td>[[0,0],[0,0]]</td><td><span class="badge badge-pass">PASS</span></td></tr><tr><td class="num">T5</td><td>Special</td><td>[[4,-2],[3,9]] &times; Identity</td><td>[[4,-2],[3,9]]</td><td>[[4,-2],[3,9]]</td><td><span class="badge badge-pass">PASS</span></td></tr><tr><td class="num">T6</td><td>Special</td><td>Negatives: [[-2,4],[1,-3]] &times; [[5,-1],[-3,2]]</td><td>[[-22,10],[14,-7]]</td><td>[[-22,10],[14,-7]]</td><td><span class="badge badge-pass">PASS</span></td></tr>
+    </tbody>
+  </table></div>
+      </section>
+      
+      <section class="doc-section" id="time">
+        <div class="sec-heading">
+          <h2>7. Time Complexity Analysis</h2>
+        </div>
+        
+    <div class="table-wrap"><table>
+      <thead><tr><th>Case</th><th>Complexity</th><th>Reason</th></tr></thead>
+      <tbody>
+        <tr><td>Best Case</td><td class="num">&Theta;(n<sup>2.807</sup>)</td><td>Always splits into 7 equal recursive calls regardless of matrix values.</td></tr>
+        <tr><td>Average Case</td><td class="num">&Theta;(n<sup>2.807</sup>)</td><td>Recurrence <code>T(n) = 7T(n/2) + n<sup>2</sup></code> (Master Theorem Case 1).</td></tr>
+        <tr><td>Worst Case</td><td class="num">&Theta;(n<sup>2.807</sup>)</td><td>Same fixed structure for every n &times; n input.</td></tr>
+      </tbody>
+    </table></div>
+      </section>
+      
+      <section class="doc-section" id="space">
+        <div class="sec-heading">
+          <h2>8. Space Complexity Analysis</h2>
+        </div>
+        
+    <p>Each recursive level creates temporary sub-matrices of size <code>(n/2) &times; (n/2)</code>. Using a geometric series sum, total extra memory is <strong>O(n<sup>2</sup>)</strong> plus <strong>O(log n)</strong> recursion stack depth. For non-power-of-2 sizes, padding adds at most a factor of 2 in each dimension.</p>
+      </section>
+      
+      <section class="doc-section" id="perf">
+        <div class="sec-heading">
+          <h2>9. Performance Observation (Table and Graph)</h2>
+        </div>
+        
+    <p>Measured in Node.js (averaged over multiple runs) (averaged across multiple runs, Strassen base threshold = 32):</p>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Matrix Size (n)</th><th>Conventional (ms)</th><th>Strassen (ms)</th><th>Speedup (Conv / Strassen)</th></tr></thead>
+      <tbody><tr><td class="num">8 &times; 8</td><td class="num">0.0255 ms</td><td class="num">0.0134 ms</td><td class="num">1.90&times;</td></tr><tr><td class="num">16 &times; 16</td><td class="num">0.0164 ms</td><td class="num">0.0306 ms</td><td class="num">0.54&times;</td></tr><tr><td class="num">32 &times; 32</td><td class="num">0.0999 ms</td><td class="num">0.1200 ms</td><td class="num">0.83&times;</td></tr><tr><td class="num">64 &times; 64</td><td class="num">0.7101 ms</td><td class="num">1.0887 ms</td><td class="num">0.65&times;</td></tr><tr><td class="num">128 &times; 128</td><td class="num">5.2827 ms</td><td class="num">6.9680 ms</td><td class="num">0.76&times;</td></tr><tr><td class="num">256 &times; 256</td><td class="num">41.8667 ms</td><td class="num">49.5451 ms</td><td class="num">0.85&times;</td></tr></tbody>
+    </table></div>
+    <div class="chart-box">
+      <div class="chart-title">Running Time: Strassen vs. Conventional Multiplication</div>
+      <div class="chart-sub">Hover over any point to see exact measured time in milliseconds.</div>
+      <div id="chart-strassen"></div>
+    </div>
+      </section>
+      
+      <section class="doc-section" id="compare">
+        <div class="sec-heading">
+          <h2>10. Comparison with Alternative Method</h2>
+        </div>
+        
+    <div class="table-wrap"><table>
+      <thead><tr><th>Feature</th><th>Conventional Method</th><th>Strassen's Method</th></tr></thead>
+      <tbody>
+        <tr><td>Time Complexity</td><td class="num">O(n<sup>3</sup>)</td><td class="num">O(n<sup>2.807</sup>)</td></tr>
+        <tr><td>Multiplications for 2&times;2</td><td class="num">8</td><td class="num">7</td></tr>
+        <tr><td>Additions for 2&times;2</td><td class="num">4</td><td class="num">18</td></tr>
+        <tr><td>Extra Memory</td><td>Minimal (just output matrix)</td><td>High (many temporary arrays)</td></tr>
+        <tr><td>Best Use Case</td><td>Small / medium matrices (n &le; 256 in JS)</td><td>Very huge matrices (with hybrid threshold)</td></tr>
+      </tbody>
+    </table></div>
+      </section>
+      
+      <section class="doc-section" id="conclusion">
+        <div class="sec-heading">
+          <h2>11. Conclusion</h2>
+        </div>
+        
+    <p>Strassen's algorithm produces the exact same answer as conventional multiplication and proves that <code>O(n<sup>3</sup>)</code> is not the theoretical limit. However, the measured timings show that up to <code>256&times;256</code> in JavaScript, the conventional loop remains faster (41.87 ms vs 49.55 ms) because Strassen allocates many temporary matrices and does extra additions. In real libraries, Strassen is combined with a normal base loop for small blocks.</p><p style="margin-top:0.85rem;font-size:0.9rem;color:var(--text-muted);"><strong>References:</strong> See the full <a href="../references.html">References page</a> for textbooks, docs, and video lectures used.</p>
+      </section>
+
+      <section class="doc-section" id="demo">
+        <div class="sec-heading">
+          <h2>Interactive Demonstration</h2>
+        </div>
+        
+    <div class="demo-panel">
+      <div class="demo-head"><strong>2&times;2 Strassen Calculator</strong><button class="btn btn-primary" type="button" onclick="DAADemos.runStrassen2x2()">Compute M1&ndash;M7</button></div>
+      <div class="demo-controls">
+        <span>A:</span>
+        <input class="demo-input" id="sa00" type="number" value="1" style="width:62px">
+        <input class="demo-input" id="sa01" type="number" value="3" style="width:62px">
+        <input class="demo-input" id="sa10" type="number" value="7" style="width:62px">
+        <input class="demo-input" id="sa11" type="number" value="5" style="width:62px">
+        <span style="margin-left:0.5rem;">B:</span>
+        <input class="demo-input" id="sb00" type="number" value="6" style="width:62px">
+        <input class="demo-input" id="sb01" type="number" value="8" style="width:62px">
+        <input class="demo-input" id="sb10" type="number" value="4" style="width:62px">
+        <input class="demo-input" id="sb11" type="number" value="2" style="width:62px">
+      </div>
+      <div class="demo-output" id="strassen-demo-out">Click "Compute M1–M7" to see all 7 products and final matrix C.</div>
+    </div>
+      </section>
+
+      <div class="page-pager"><span></span><a class="pager-link" href="combinatorial.html" style="text-align:right;"><span class="pager-dir">Next &rarr;</span><span class="pager-title">Combinatorial Objects</span></a></div>
+    </main>
+  </div>
+  
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div>Monil Parganiha (Roll No. 547, USN: 01FE25BCS365) &ndash; KLE Technological University, Hubballi &middot; Academic Year 2026-27</div>
+      <div>
+        <a href="../index.html">Home</a> &middot;
+        <a href="../theory.html">Theory</a> &middot;
+        <a href="../lab.html">Lab</a> &middot;
+        <a href="../references.html">References</a>
+      </div>
+    </div>
+  </footer>
+  <script src="../assets/app.js"></script>
+  
+  <script src="../assets/charts.js"></script>
+  <script src="../assets/demos.js"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      
+    renderLineChart("chart-strassen", {
+      labels: ["8x8","16x16","32x32","64x64","128x128","256x256"],
+      xLabel: "Matrix Size (n x n)",
+      yLabel: "Time (ms)",
+      unit: "ms",
+      series: [
+        { name: "Conventional O(n^3)", color: "#c26d0a", values: [0.0255,0.0164,0.0999,0.7101,5.2827,41.8667] },
+        { name: "Strassen O(n^2.807)", color: "#0f766e", values: [0.0134,0.0306,0.12,1.0887,6.968,49.5451] }
+      ]
+    });
+    DAADemos.runStrassen2x2();
+    });
+  </script>
+</body>
+</html>

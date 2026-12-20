@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Theory: Skip Lists - Monil Parganiha DAA Portfolio</title>
+  <meta name="description" content="DAA Self-Learning Portfolio by Monil Parganiha, Roll No. 547, USN 01FE25BCS365, Semester III, KLE Technological University, Hubballi." />
+  <link rel="stylesheet" href="../assets/styles.css" />
+</head>
+<body>
+  
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="../index.html">
+        Monil Parganiha
+        <span class="brand-sub">Roll No. 547 | KLE Tech &middot; DAA Portfolio</span>
+      </a>
+      <nav class="top-nav" aria-label="Main navigation">
+        <a href="../index.html" class="">Home</a>
+        <a href="../about.html" class="">About Me</a>
+        <a href="../theory.html" class="active">Theory</a>
+        <a href="../lab.html" class="">Lab</a>
+        <a href="../references.html" class="">References</a>
+      </nav>
+      <div class="header-actions">
+        <button class="icon-btn theme-btn" type="button" data-theme-toggle>Dark</button>
+        <button class="icon-btn menu-btn" type="button" data-menu-toggle aria-label="Toggle menu">Menu</button>
+      </div>
+    </div>
+  </header>
+  
+  <div class="doc-layout">
+    <aside class="doc-sidebar" aria-label="Theory navigation">
+      <div class="sidebar-title">On This Page</div>
+      <ul class="toc-list">
+        <li><a href="#intro">1. Introduction</a></li>
+        <li><a href="#desc">2. Concept and Working</a></li>
+        <li><a href="#examples">3. Worked Examples (3)</a></li>
+        <li><a href="#pseudo">4. Algorithm / Pseudocode</a></li>
+        <li><a href="#complexity">5. Time &amp; Space Complexity</a></li>
+        <li><a href="#apps">6. Practical Applications</a></li>
+        <li><a href="#refs">7. References</a></li>
+      </ul>
+      <hr class="sidebar-divider" />
+      <div class="sidebar-title">All Theory Topics</div>
+      <ul class="toc-list">
+        <li><a href="master-theorem.html" class="">1. Master Theorem</a></li>
+          <li><a href="strassen.html" class="">2. Strassen's Matrix</a></li>
+          <li><a href="combinatorial.html" class="">3. Combinatorial Objects</a></li>
+          <li><a href="topological-sort.html" class="">4. Topological Sort</a></li>
+          <li><a href="skip-lists.html" class="active">5. Skip Lists</a></li>
+          <li><a href="boyer-moore.html" class="">6. Boyer-Moore</a></li>
+          <li><a href="tsp.html" class="">7. TSP (Branch & Bound)</a></li>
+      </ul>
+    </aside>
+    <main class="doc-main">
+      <div class="breadcrumb">
+        <a href="../index.html">Home</a> <span>/</span>
+        <a href="../theory.html">Theory</a> <span>/</span>
+        <span>Skip Lists</span>
+      </div>
+      <div class="page-header">
+        <div class="hero-kicker">Theory Topic 5 of 7 &middot; Advanced Data Structure</div>
+        <h1>Skip Lists</h1>
+        <p>A sorted linked list with 'express lanes' that stays fast using simple coin flips.</p>
+        <div class="header-links"><a href="../lab/skip-list.html">Open corresponding Lab implementation &rarr;</a></div>
+      </div>
+
+      
+      <section class="doc-section" id="intro">
+        <div class="sec-heading">
+          <h2>1. Introduction</h2>
+        </div>
+        
+      <p>Searching inside a normal sorted linked list is slow (<code>O(n)</code>) because you must check every node one by one.
+      Balanced trees like AVL or Red-Black trees are fast (<code>O(log n)</code>), but their rotations are complex to implement.</p>
+      <p>In 1990, William Pugh invented the <strong>Skip List</strong>: a simple sorted linked list with extra express lanes on top.
+      It gets <strong>O(log n) expected time</strong> with no complex tree rotations!</p>
+      </section>
+      
+      <section class="doc-section" id="desc">
+        <div class="sec-heading">
+          <h2>2. Concept and Working</h2>
+        </div>
+        
+      <p>Imagine train stations in a city:</p>
+      <ul>
+        <li><strong>Level 0 (Local train):</strong> Stops at every single number in sorted order.</li>
+        <li><strong>Level 1 (Fast train):</strong> Skips roughly half the nodes.</li>
+        <li><strong>Level 2+ (Express train):</strong> Skips even more nodes for bigger jumps!</li>
+      </ul>
+      <p><strong>How do we choose a node's height?</strong> Use a random coin flip: Start at Level 0. Every time you flip Heads (probability <code>p = 0.5</code>), promote the node one level higher. Stop on Tails.</p>
+      <ul>
+        <li><strong>Search:</strong> Start at the top-left HEAD. Move right while the next value is smaller than target. Otherwise drop down one level. Repeat!</li>
+        <li><strong>Insert:</strong> Save the last node visited on each level in an <code>update[]</code> array. Flip coins for height, then splice pointers cleanly.</li>
+        <li><strong>Delete:</strong> Find the node with <code>update[]</code>, unlink its pointers on every level, and shrink empty top levels.</li>
+      </ul>
+      </section>
+      
+      <section class="doc-section" id="examples">
+        <div class="sec-heading">
+          <h2>3. Solved Examples</h2>
+        </div>
+        
+      <ol class="step-list">
+        <li><strong>Example 1 &mdash; Searching for 19:</strong><br>
+          Lvl 2: <code>HEAD &rarr; 3 &rarr; 6 &rarr; 25</code> (25 &gt; 19, drop down at 6)<br>
+          Lvl 1: <code>6 &rarr; 9 &rarr; 25</code> (25 &gt; 19, drop down at 9)<br>
+          Lvl 0: <code>9 &rarr; 12 &rarr; 19</code> &mdash; <strong>FOUND!</strong> Skipped nodes 7 and 21 without even looking at them.</li>
+        <li><strong>Example 2 &mdash; Inserting 15 (Coin flips: Heads, Tails &rarr; Level 1):</strong><br>
+          Record predecessors: <code>update[0] = 12</code>, <code>update[1] = 9</code>.<br>
+          Link <code>12 &rarr; 15 &rarr; 19</code> on Level 0, and <code>9 &rarr; 15 &rarr; 25</code> on Level 1.</li>
+        <li><strong>Example 3 &mdash; Why Expected Height is O(log n):</strong><br>
+          With <code>n = 1,000</code> items and <code>p = 0.5</code>: Level 0 has ~1000 nodes, Level 1 ~500, Level 2 ~250, ..., Level 9 ~2 nodes. Total height is only ~<code>log<sub>2</sub>(1000) &approx; 10</code>!</li>
+      </ol>
+      </section>
+      
+      <section class="doc-section" id="pseudo">
+        <div class="sec-heading">
+          <h2>4. Algorithm / Pseudocode</h2>
+        </div>
+        
+        <div class="code-card" id="tpseudo-4-card">
+          <div class="code-toolbar">
+            <span>Pseudocode</span>
+            <div class="code-actions">
+              <button class="code-btn" type="button" data-expand-card="tpseudo-4-card">Expand</button>
+              <button class="code-btn" type="button" data-copy-target="tpseudo-4">Copy</button>
+              
+            </div>
+          </div>
+          <pre><code id="tpseudo-4">SEARCH(list, target):
+  curr = list.header
+  for i = list.level down to 0:
+      while curr.forward[i] != null AND curr.forward[i].value &lt; target:
+          curr = curr.forward[i]
+  curr = curr.forward[0]
+  return (curr != null AND curr.value == target)
+
+INSERT(list, value):
+  find update[0..level] just like SEARCH
+  newLevel = RANDOM_LEVEL(p = 0.5)
+  create node with forward[0..newLevel]
+  for i = 0 to newLevel:
+      node.forward[i] = update[i].forward[i]
+      update[i].forward[i] = node
+
+DELETE(list, value):
+  find update[0..level] just like SEARCH
+  if target node exists:
+      for i = 0 to list.level:
+          if update[i].forward[i] != target: break
+          update[i].forward[i] = target.forward[i]</code></pre>
+        </div>
+      </section>
+      
+      <section class="doc-section" id="complexity">
+        <div class="sec-heading">
+          <h2>5. Time &amp; Space Complexity Analysis</h2>
+        </div>
+        
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Operation</th><th>Skip List (Expected)</th><th>Skip List (Worst Case)</th><th>AVL / Red-Black Tree</th><th>Unbalanced BST (Worst)</th></tr></thead>
+          <tbody>
+            <tr><td>Search</td><td class="num">O(log n)</td><td class="num">O(n)</td><td class="num">O(log n)</td><td class="num">O(n)</td></tr>
+            <tr><td>Insert</td><td class="num">O(log n)</td><td class="num">O(n)</td><td class="num">O(log n)</td><td class="num">O(n)</td></tr>
+            <tr><td>Delete</td><td class="num">O(log n)</td><td class="num">O(n)</td><td class="num">O(log n)</td><td class="num">O(n)</td></tr>
+            <tr><td>Space</td><td class="num">O(n) (avg 2 ptrs/node)</td><td class="num">O(n &middot; maxLvl)</td><td class="num">O(n)</td><td class="num">O(n)</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>Although worst case is technically <code>O(n)</code> if every coin flip somehow lands Heads, the chance of that happening is very small (extremely small as the input grows).</p>
+      </section>
+      
+      <section class="doc-section" id="apps">
+        <div class="sec-heading">
+          <h2>6. Practical Applications</h2>
+        </div>
+        
+      <ul>
+        <li><strong>Redis</strong> uses Skip Lists to power fast Sorted Sets (leaderboards, rankings).</li>
+        <li><strong>LevelDB / RocksDB</strong> use Skip Lists for fast in-memory write tables (MemTables).</li>
+        <li>Lock-free concurrent databases (easier to update safely across threads than balanced trees).</li>
+        <li>In-memory range queries (just walk Level 0 smoothly from start to end!).</li>
+      </ul>
+      </section>
+      
+      <section class="doc-section" id="refs">
+        <div class="sec-heading">
+          <h2>7. References</h2>
+        </div>
+        
+      <ul>
+        <li>William Pugh (1990), <em>"Skip Lists: A Probabilistic Alternative to Balanced Trees"</em>, CACM.</li>
+        <li>MIT OCW 6.006 &mdash; Lecture on Skip Lists.</li>
+      </ul>
+      </section>
+
+      <div class="page-pager"><a class="pager-link" href="topological-sort.html"><span class="pager-dir">&larr; Previous</span><span class="pager-title">Topological Sort</span></a><a class="pager-link" href="boyer-moore.html" style="text-align:right;"><span class="pager-dir">Next &rarr;</span><span class="pager-title">Boyer-Moore</span></a></div>
+    </main>
+  </div>
+  
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div>Monil Parganiha (Roll No. 547, USN: 01FE25BCS365) &ndash; KLE Technological University, Hubballi &middot; Academic Year 2026-27</div>
+      <div>
+        <a href="../index.html">Home</a> &middot;
+        <a href="../theory.html">Theory</a> &middot;
+        <a href="../lab.html">Lab</a> &middot;
+        <a href="../references.html">References</a>
+      </div>
+    </div>
+  </footer>
+  <script src="../assets/app.js"></script>
+  
+</body>
+</html>
